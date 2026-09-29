@@ -1,0 +1,1754 @@
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --background: #f5f7fb;
+  --panel: #ffffff;
+  --text: #18202b;
+  --muted: #6d7786;
+  --border: #dfe4ec;
+
+  --forward: #3d73d9;
+  --forward-light: #e8f0ff;
+
+  --backward: #d84b4b;
+  --backward-light: #ffe7e7;
+
+  --weight: #3d73d9;
+  --weight-light: #e8f0ff;
+
+  --green: #39875c;
+  --green-light: #e6f5ec;
+
+  --shadow: 0 8px 24px rgba(26, 39, 58, 0.08);
+}
+
+body {
+  margin: 0;
+
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+
+  background: var(--background);
+  color: var(--text);
+}
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+header {
+  text-align: center;
+  padding: 42px 20px 24px;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 2.2rem;
+}
+
+.subtitle {
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+
+/* =========================================================
+   PAGE
+========================================================= */
+
+main {
+  width: min(1400px, 94%);
+  margin: auto;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+
+  box-shadow: var(--shadow);
+
+  margin-bottom: 18px;
+  padding: 24px;
+}
+
+.panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+
+  gap: 20px;
+}
+
+.panel h2 {
+  margin-top: 0;
+}
+
+
+/* =========================================================
+   LEGEND
+========================================================= */
+
+.legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  padding: 6px 10px;
+
+  border-radius: 999px;
+
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.forward-key {
+  background: var(--forward-light);
+  color: var(--forward);
+}
+
+.backward-key {
+  background: var(--backward-light);
+  color: var(--backward);
+}
+
+.weight-key {
+  background: var(--weight-light);
+  color: var(--weight);
+}
+
+
+/* =========================================================
+   NETWORK
+========================================================= */
+
+.network-panel {
+  position: relative;
+}
+
+.network-scroll {
+  overflow-x: auto;
+
+  padding: 110px 10px 45px;
+}
+
+.network {
+  min-width: 1050px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 24px;
+
+  position: relative;
+}
+
+
+/* =========================================================
+   VALUE NODES
+========================================================= */
+
+.value-node,
+.loss-node {
+  width: 92px;
+  height: 72px;
+
+  border: 2px solid #8792a2;
+  border-radius: 10px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  background: white;
+  color: var(--text);
+
+  position: relative;
+  z-index: 3;
+
+  transition:
+    background 0.35s ease,
+    border-color 0.35s ease,
+    box-shadow 0.35s ease,
+    transform 0.35s ease;
+}
+
+.node-name {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.shape {
+  font-size: 0.72rem;
+  color: var(--muted);
+
+  margin-top: 4px;
+}
+
+
+/* =========================================================
+   OPERATION NODES
+========================================================= */
+
+.operation-node {
+  width: 62px;
+  height: 62px;
+
+  border: 2px solid #8792a2;
+  border-radius: 50%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: white;
+
+  font-weight: 700;
+
+  position: relative;
+  z-index: 3;
+
+  transition: all 0.35s ease;
+}
+
+.matmul {
+  font-size: 0.8rem;
+}
+
+.activation {
+  font-size: 1.4rem;
+}
+
+.loss-function {
+  font-size: 1.3rem;
+}
+
+.loss-node {
+  width: 68px;
+  height: 68px;
+
+  border-color: #8792a2;
+
+  color: var(--backward);
+
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+
+/* =========================================================
+   WEIGHTS
+========================================================= */
+
+.layer {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.weight-node {
+  position: absolute;
+  bottom: 90px;
+
+  width: 82px;
+
+  padding: 9px;
+
+  text-align: center;
+
+  border: 2px solid #8792a2;
+  border-radius: 9px;
+
+  background: white;
+  color: var(--text);
+
+  font-weight: 700;
+
+  z-index: 4;
+}
+
+.weight-arrow {
+  position: absolute;
+  bottom: 66px;
+
+  color: #8792a2;
+
+  font-size: 1.5rem;
+}
+
+
+/* =========================================================
+   FORWARD ELLIPSIS
+========================================================= */
+
+.ellipsis {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  font-size: 2rem;
+  color: #8b94a1;
+
+  padding: 0 5px;
+}
+
+.ellipsis-wiggle .ellipsis-dot {
+  display: inline-block;
+
+  animation: ellipsisWave 0.8s ease-in-out infinite;
+}
+
+.ellipsis-wiggle .ellipsis-dot:nth-child(1) {
+  animation-delay: 0s;
+}
+
+.ellipsis-wiggle .ellipsis-dot:nth-child(2) {
+  animation-delay: 0.12s;
+}
+
+.ellipsis-wiggle .ellipsis-dot:nth-child(3) {
+  animation-delay: 0.24s;
+}
+
+@keyframes ellipsisWave {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  25% {
+    transform: translateY(-8px);
+  }
+
+  75% {
+    transform: translateY(8px);
+  }
+}
+
+
+/* =========================================================
+   ACTIVE STATES
+========================================================= */
+
+.forward-active {
+  border-color: var(--forward) !important;
+  background: var(--forward-light) !important;
+
+  box-shadow:
+    0 0 0 5px rgba(61, 115, 217, 0.12),
+    0 6px 16px rgba(61, 115, 217, 0.22);
+
+  transform: translateY(-3px);
+}
+
+.backward-active {
+  border-color: var(--backward) !important;
+  background: var(--backward-light) !important;
+
+  box-shadow:
+    0 0 0 5px rgba(216, 75, 75, 0.12),
+    0 6px 16px rgba(216, 75, 75, 0.22);
+
+  transform: translateY(-3px);
+}
+
+.weight-gradient-active {
+  border-color: var(--backward) !important;
+  background: var(--backward-light) !important;
+
+  box-shadow:
+    0 0 0 5px rgba(216, 75, 75, 0.12);
+}
+
+
+/* =========================================================
+   BACKWARD SOURCE / LAYOUT STATES
+========================================================= */
+
+.forward-arrow-hidden {
+  opacity: 0 !important;
+}
+
+.backward-branch-layout #mmn {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.backward-branch-layout .layer[data-layer="n"] {
+  display: contents;
+}
+
+.backward-hidden {
+  visibility: hidden !important;
+  opacity: 0 !important;
+
+  transition: none !important;
+}
+
+.backward-source-hidden {
+  visibility: hidden !important;
+}
+
+
+/* =========================================================
+   TEMPORARY BACKWARD GRADIENT NODES
+========================================================= */
+
+.temporary-gradient-node {
+  position: absolute;
+
+  width: 120px;
+  min-height: 76px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  padding: 10px;
+
+  border: 2px solid var(--backward);
+  border-radius: 10px;
+
+  background: var(--backward-light);
+
+  box-shadow:
+    0 0 0 5px rgba(216, 75, 75, 0.10),
+    0 6px 16px rgba(216, 75, 75, 0.16);
+
+  color: var(--text);
+
+  z-index: 5;
+}
+
+.gradient-math {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.gradient-stop {
+  width: 100%;
+
+  margin-top: 5px;
+
+  color: var(--backward);
+
+  font-size: 0.62rem;
+  font-weight: 800;
+
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+
+  text-align: center;
+}
+
+
+/* =========================================================
+   ORIGINAL STEP-15 BRANCH LAYOUT
+========================================================= */
+
+.backward-branch-layout #wn,
+.backward-branch-layout #xn {
+  position: absolute;
+
+  width: 118px;
+  height: 78px;
+
+  margin: 0;
+
+  z-index: 6;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  border: 2px solid var(--backward);
+  border-radius: 10px;
+
+  background: var(--backward-light);
+
+  box-shadow:
+    0 0 0 5px rgba(216, 75, 75, 0.10),
+    0 6px 16px rgba(216, 75, 75, 0.18);
+
+  transform: none;
+}
+
+.backward-branch-layout #wn {
+  bottom: 54%;
+}
+
+.backward-branch-layout #xn {
+  top: 54%;
+}
+
+.backward-branch-layout
+.layer[data-layer="n"]
+.weight-arrow {
+  display: none;
+}
+
+.backward-branch-layout #wn-label,
+.backward-branch-layout #xn-label {
+  font-size: 0.92rem;
+  line-height: 1;
+}
+
+
+/* =========================================================
+   OPERATION PULSE
+========================================================= */
+
+.operation-active {
+  background: #f1f3f5 !important;
+  border-color: #7f8a99 !important;
+
+  animation:
+    operationPulse 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes operationPulse {
+  from {
+    box-shadow:
+      0 0 0 0 rgba(100, 116, 139, 0.08);
+  }
+
+  to {
+    box-shadow:
+      0 0 0 7px rgba(100, 116, 139, 0.13);
+  }
+}
+
+
+/* =========================================================
+   CONTROLS
+========================================================= */
+
+.controls-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.controls {
+  display: flex;
+  gap: 10px;
+}
+
+button {
+  border: 1px solid var(--border);
+
+  background: white;
+  color: var(--text);
+
+  padding: 10px 16px;
+
+  border-radius: 8px;
+
+  cursor: pointer;
+
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+button:hover {
+  background: #f2f4f8;
+}
+
+button.primary {
+  background: #252d3a;
+  color: white;
+
+  border-color: #252d3a;
+}
+
+button.primary:hover {
+  background: #151b23;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.progress {
+  display: flex;
+
+  gap: 18px;
+
+  color: var(--muted);
+
+  font-size: 0.9rem;
+}
+
+
+/* =========================================================
+   EXPLANATION
+========================================================= */
+
+.explanation-panel {
+  display: flex;
+
+  gap: 22px;
+
+  align-items: flex-start;
+}
+
+.step-number {
+  width: 48px;
+  height: 48px;
+
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background: #252d3a;
+  color: white;
+
+  font-weight: 800;
+}
+
+.step-content {
+  flex: 1;
+}
+
+.step-content p {
+  line-height: 1.6;
+
+  color: #4f5967;
+}
+
+.equation {
+  margin-top: 20px;
+
+  padding: 18px;
+
+  background: #f7f8fa;
+
+  border-radius: 10px;
+
+  overflow-x: auto;
+}
+
+
+/* =========================================================
+   DIMENSIONS
+========================================================= */
+
+#dimension-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 22px;
+
+  padding: 25px 0 5px;
+}
+
+.matrix-card {
+  min-width: 125px;
+
+  padding: 16px 20px;
+
+  border: 2px solid #aab2be;
+  border-radius: 10px;
+
+  text-align: center;
+
+  background: white;
+}
+
+.matrix-name {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.matrix-shape {
+  color: var(--muted);
+
+  margin-top: 5px;
+}
+
+.operator {
+  font-size: 1.5rem;
+  color: #8a93a0;
+}
+
+
+/* =========================================================
+   SVG ARROWS
+========================================================= */
+
+#network-arrows {
+  position: absolute;
+
+  pointer-events: none;
+
+  top: 0;
+  left: 0;
+
+  width: 100%;
+  height: 100%;
+
+  z-index: 1;
+}
+
+.network-arrow {
+  stroke: #9aa4b2;
+  stroke-width: 1.5;
+
+  fill: none;
+
+  stroke-linecap: round;
+}
+
+.backward-arrow {
+  stroke: var(--backward);
+  stroke-width: 2;
+
+  fill: none;
+
+  stroke-linecap: round;
+}
+
+
+/* =========================================================
+   DERIVATIVE ELLIPSIS MODE
+========================================================= */
+
+.ellipsis.derivative-mode {
+  min-width: 92px;
+  height: 72px;
+
+  border: 2px solid var(--backward);
+  border-radius: 10px;
+
+  background: var(--backward-light);
+  color: var(--backward);
+
+  font-size: 1rem;
+  font-weight: 700;
+
+  box-shadow:
+    0 0 0 5px rgba(216, 75, 75, 0.12),
+    0 6px 16px rgba(216, 75, 75, 0.22);
+}
+
+
+/* =========================================================
+   BACKWARD REPEAT ELLIPSIS
+========================================================= */
+
+.backward-repeat {
+  position: absolute;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 5px;
+
+  width: 58px;
+  height: 38px;
+
+  color: var(--backward);
+
+  font-size: 28px;
+  font-weight: 700;
+
+  z-index: 8;
+}
+
+.backward-repeat-dot {
+  display: inline-block;
+}
+
+.backward-repeat-wiggle
+.backward-repeat-dot:nth-child(1) {
+  animation:
+    backwardDotWiggle 0.8s ease-in-out infinite;
+}
+
+.backward-repeat-wiggle
+.backward-repeat-dot:nth-child(2) {
+  animation:
+    backwardDotWiggle 0.8s ease-in-out 0.12s infinite;
+}
+
+.backward-repeat-wiggle
+.backward-repeat-dot:nth-child(3) {
+  animation:
+    backwardDotWiggle 0.8s ease-in-out 0.24s infinite;
+}
+
+@keyframes backwardDotWiggle {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+
+/* =========================================================
+   BACKWARD PLAIN ELLIPSIS
+========================================================= */
+
+.plain-backward-ellipsis {
+  width: auto !important;
+  height: auto !important;
+
+  min-width: 0 !important;
+  min-height: 0 !important;
+
+  padding: 0 !important;
+  margin: 0 !important;
+
+  border: none !important;
+  border-radius: 0 !important;
+
+  background: transparent !important;
+
+  box-shadow: none !important;
+
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  gap: 7px !important;
+
+  color: var(--backward) !important;
+
+  font-size: 24px !important;
+  line-height: 1 !important;
+}
+
+.plain-backward-ellipsis
+.backward-repeat-dot {
+  display: inline-block !important;
+
+  width: auto !important;
+  height: auto !important;
+
+  padding: 0 !important;
+  margin: 0 !important;
+
+  border: none !important;
+
+  background: transparent !important;
+
+  box-shadow: none !important;
+
+  color: inherit !important;
+
+  line-height: 1 !important;
+}
+
+
+/* =========================================================
+   FOOTER
+========================================================= */
+
+footer {
+  text-align: center;
+
+  padding: 30px;
+
+  color: var(--muted);
+
+  font-size: 0.85rem;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 800px) {
+
+  .panel-heading {
+    flex-direction: column;
+  }
+
+  .controls-panel {
+    flex-direction: column;
+
+    gap: 15px;
+
+    align-items: flex-start;
+  }
+
+  #dimension-display {
+    overflow-x: auto;
+
+    justify-content: flex-start;
+  }
+}
+
+
+/* =========================================================
+   STEP 23 — COMPLETE FORWARD + BACKWARD SUMMARY
+========================================================= */
+
+.network.complete-summary {
+  min-width: 0 !important;
+
+  width: 100% !important;
+
+  display: flex !important;
+  flex-direction: column !important;
+
+  align-items: stretch !important;
+  justify-content: center !important;
+
+  gap: 125px !important;
+
+  padding:
+    70px
+    20px
+    90px !important;
+}
+
+
+/* =========================================================
+   STEP 23 — SECTION + LABELS
+========================================================= */
+
+.complete-pass-section {
+  position: relative;
+
+  width: 100%;
+}
+
+.complete-pass-label {
+  position: absolute;
+
+  left: 5px;
+  top: 50%;
+
+  transform: translateY(-50%);
+
+  width: 90px;
+
+  font-size: 0.9rem;
+  font-weight: 800;
+
+  line-height: 1.15;
+}
+
+.complete-pass-label.forward-label {
+  color: var(--forward);
+}
+
+.complete-pass-label.backward-label {
+  color: var(--backward);
+}
+
+
+/* =========================================================
+   STEP 23 — FORWARD PASS
+========================================================= */
+
+.complete-network-row {
+  width:
+    calc(100% - 110px);
+
+  margin-left: 95px;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 10px;
+
+  transform:
+    scale(0.72);
+
+  transform-origin:
+    center center;
+}
+
+
+/* ---------------------------------------------------------
+   Forward value nodes
+--------------------------------------------------------- */
+
+.complete-value-node {
+  width: 92px;
+  height: 72px;
+
+  flex:
+    0 0 92px;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  position: relative;
+
+  border-radius: 10px;
+}
+
+.complete-forward-node {
+  border:
+    2px solid var(--forward);
+
+  background:
+    var(--forward-light);
+
+  color:
+    var(--text);
+
+  box-shadow:
+    0 0 0 4px rgba(61, 115, 217, 0.08);
+}
+
+
+/* ---------------------------------------------------------
+   Forward operations
+--------------------------------------------------------- */
+
+.complete-operation-node {
+  width: 62px;
+  height: 62px;
+
+  flex:
+    0 0 62px;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  font-weight: 700;
+}
+
+.complete-forward-operation {
+  border:
+    2px solid var(--forward);
+
+  background:
+    var(--forward-light);
+
+  box-shadow:
+    0 0 0 4px rgba(61, 115, 217, 0.08);
+}
+
+
+/* ---------------------------------------------------------
+   Forward W/MM structure
+--------------------------------------------------------- */
+
+.complete-layer {
+  width: 82px;
+  height: 72px;
+
+  flex:
+    0 0 82px;
+
+  position: relative;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  overflow: visible;
+}
+
+.complete-layer
+.complete-operation-node {
+  position: relative;
+
+  top: 0;
+  left: 0;
+}
+
+.complete-weight-node {
+  position: absolute;
+
+  left: 0;
+  bottom: 91px;
+
+  width: 82px;
+  height: 58px;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 9px;
+
+  font-weight: 700;
+}
+
+.complete-weight-arrow {
+  position: absolute;
+
+  left: 50%;
+  bottom: 65px;
+
+  transform:
+    translateX(-50%);
+
+  color:
+    var(--forward);
+
+  font-size:
+    1.45rem;
+
+  font-weight:
+    700;
+}
+
+
+/* ---------------------------------------------------------
+   Forward arrows
+--------------------------------------------------------- */
+
+.complete-arrow {
+  width: 26px;
+  height: 72px;
+
+  flex:
+    0 0 26px;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  font-size:
+    1.65rem;
+
+  font-weight:
+    700;
+
+  line-height:
+    1;
+}
+
+.complete-forward-arrow {
+  color:
+    var(--forward);
+}
+
+
+/* ---------------------------------------------------------
+   Forward ellipsis
+--------------------------------------------------------- */
+
+.complete-forward-ellipsis {
+  width: 60px;
+  height: 72px;
+
+  flex:
+    0 0 60px;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  color:
+    var(--forward);
+
+  font-size:
+    1.65rem;
+}
+
+
+/* ---------------------------------------------------------
+   Forward loss — BLUE
+--------------------------------------------------------- */
+
+.complete-loss-node {
+  width: 68px;
+  height: 68px;
+
+  flex:
+    0 0 68px;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  border:
+    2px solid var(--forward);
+
+  border-radius:
+    10px;
+
+  background:
+    var(--forward-light);
+
+  color:
+    var(--text);
+
+  box-shadow:
+    0 0 0 4px rgba(61, 115, 217, 0.08);
+
+  font-weight:
+    800;
+}
+
+
+/* =========================================================
+   STEP 23 — BACKWARD PASS
+   Exact frozen copy of Step 22
+========================================================= */
+
+.complete-backward-pass {
+  position: relative;
+
+  width: 100%;
+
+  min-height: 300px;
+
+  padding:
+    20px
+    20px
+    40px
+    110px !important;
+
+  overflow: visible;
+}
+
+
+/* ---------------------------------------------------------
+   Area available to the copied Step-22 drawing
+--------------------------------------------------------- */
+
+.step23-backward-viewport {
+  width: 100%;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  overflow: visible;
+}
+
+
+/* ---------------------------------------------------------
+   THIS is the whole Step-22 drawing.
+
+   Scale this ONE wrapper.
+   Internal geometry is untouched.
+--------------------------------------------------------- */
+
+.step23-backward-copy {
+  position: relative;
+
+  flex: 0 0 auto;
+
+  transform:
+    scale(0.72);
+
+  transform-origin:
+    center center;
+
+  overflow: visible;
+}
+
+
+/* ---------------------------------------------------------
+   Frozen red SVG arrows
+--------------------------------------------------------- */
+
+.step23-backward-svg {
+  position: absolute;
+
+  left: 0;
+  top: 0;
+
+  width: 100%;
+  height: 100%;
+
+  overflow: visible;
+
+  pointer-events: none;
+
+  z-index: 1;
+}
+
+
+.step23-backward-svg
+.backward-arrow {
+  stroke: var(--backward);
+
+  stroke-width: 2;
+
+  fill: none;
+
+  stroke-linecap: round;
+}
+
+
+/* ---------------------------------------------------------
+   Frozen Step-22 nodes
+--------------------------------------------------------- */
+
+.step23-backward-copy
+.temporary-gradient-node,
+
+.step23-backward-copy
+.backward-repeat,
+
+.step23-backward-copy
+.value-node,
+
+.step23-backward-copy
+.loss-node,
+
+.step23-backward-copy
+.operation-node {
+  z-index: 3;
+}
+
+
+/* Nothing inside the frozen drawing gets to move */
+
+.step23-backward-copy * {
+  transition: none !important;
+  animation: none !important;
+}
+
+
+/* =========================================================
+   STEP 23 — overall spacing
+========================================================= */
+
+.network.complete-summary {
+  min-width: 0 !important;
+  width: 100% !important;
+
+  display: flex !important;
+  flex-direction: column !important;
+
+  align-items: stretch !important;
+
+  gap: 55px !important;
+
+  padding: 70px 20px 70px !important;
+}
+
+/* =========================================================
+   COMPLEXITY ANALYSIS
+========================================================= */
+
+.complexity-panel {
+  margin-top: 18px;
+}
+
+
+/* =========================================================
+   COMPLEXITY HEADER
+========================================================= */
+
+.complexity-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+
+  gap: 30px;
+}
+
+.complexity-heading p {
+  max-width: 760px;
+
+  margin-top: 8px;
+
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+
+/* =========================================================
+   TIME / SPACE TOGGLE
+========================================================= */
+
+.complexity-mode-toggle {
+  display: flex;
+
+  padding: 4px;
+
+  border: 1px solid var(--border);
+  border-radius: 10px;
+
+  background: #f7f8fa;
+
+  flex-shrink: 0;
+}
+
+.complexity-mode-btn {
+  border: none;
+
+  padding: 9px 14px;
+
+  border-radius: 7px;
+
+  background: transparent;
+
+  color: var(--muted);
+
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.complexity-mode-btn:hover {
+  background: #eef1f5;
+}
+
+.complexity-mode-btn.active {
+  background: #252d3a;
+  color: white;
+}
+
+
+/* =========================================================
+   FOUR COMPLEXITY CASES
+========================================================= */
+
+.complexity-cases {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+
+  gap: 12px;
+
+  margin-top: 24px;
+  margin-bottom: 24px;
+}
+
+.complexity-case-btn {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  min-height: 62px;
+
+  padding: 12px 14px;
+
+  border: 1px solid var(--border);
+  border-radius: 10px;
+
+  background: white;
+
+  text-align: left;
+}
+
+.complexity-case-btn:hover {
+  border-color: #aab2be;
+
+  background: #f8f9fb;
+}
+
+.complexity-case-btn.active {
+  border-color: var(--forward);
+
+  background: var(--forward-light);
+
+  box-shadow:
+    0 0 0 3px rgba(61, 115, 217, 0.08);
+}
+
+.complexity-case-number {
+  width: 30px;
+  height: 30px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: #eef1f5;
+
+  color: #596473;
+
+  font-weight: 800;
+}
+
+.complexity-case-btn.active
+.complexity-case-number {
+  background: var(--forward);
+  color: white;
+}
+
+.complexity-case-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+
+  line-height: 1.25;
+}
+
+
+/* =========================================================
+   COMPLEXITY WORKSPACE
+========================================================= */
+
+.complexity-workspace {
+  border: 1px solid var(--border);
+
+  border-radius: 12px;
+
+  overflow: hidden;
+
+  background: white;
+}
+
+.complexity-workspace-heading {
+  display: flex;
+
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 20px;
+
+  padding: 20px 22px;
+
+  border-bottom: 1px solid var(--border);
+
+  background: #fafbfc;
+}
+
+.complexity-workspace-heading h3 {
+  margin: 4px 0 0;
+
+  font-size: 1.15rem;
+}
+
+.complexity-category-label {
+  color: var(--forward);
+
+  font-size: 0.68rem;
+  font-weight: 800;
+
+  letter-spacing: 0.08em;
+}
+
+.complexity-result {
+  padding: 9px 14px;
+
+  border: 1px solid var(--forward);
+
+  border-radius: 9px;
+
+  background: var(--forward-light);
+
+  color: var(--forward);
+
+  font-size: 1rem;
+  font-weight: 800;
+
+  white-space: nowrap;
+}
+
+
+/* =========================================================
+   COMPLEXITY VISUALIZATION
+========================================================= */
+
+.complexity-visual {
+  min-height: 250px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 30px;
+
+  overflow-x: auto;
+}
+
+.complexity-placeholder {
+  width: 100%;
+
+  text-align: center;
+}
+
+.complexity-placeholder-title {
+  margin-bottom: 24px;
+
+  color: var(--muted);
+
+  font-size: 0.75rem;
+  font-weight: 800;
+
+  letter-spacing: 0.08em;
+
+  text-transform: uppercase;
+}
+
+.complexity-placeholder-chain {
+  font-size: 1.1rem;
+
+  overflow-x: auto;
+}
+
+.complexity-placeholder-note {
+  margin-top: 28px;
+
+  color: var(--muted);
+
+  font-size: 0.82rem;
+}
+
+
+/* =========================================================
+   COMPLEXITY DERIVATION
+========================================================= */
+
+.complexity-explanation {
+  padding: 24px;
+
+  border-top: 1px solid var(--border);
+
+  background: #f8f9fb;
+}
+
+.complexity-explanation h3 {
+  margin-top: 0;
+  margin-bottom: 18px;
+
+  font-size: 1rem;
+}
+
+#complexity-derivation {
+  padding: 18px;
+
+  border: 1px solid var(--border);
+  border-radius: 10px;
+
+  background: white;
+
+  overflow-x: auto;
+}
+
+
+/* =========================================================
+   COMPLEXITY RESPONSIVE
+========================================================= */
+
+@media (max-width: 900px) {
+
+  .complexity-heading {
+    flex-direction: column;
+  }
+
+  .complexity-cases {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+@media (max-width: 560px) {
+
+  .complexity-cases {
+    grid-template-columns: 1fr;
+  }
+
+  .complexity-workspace-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+}
+/* Summary arrows use the same 2px shaft and triangular head as its red SVG. */
+.complete-summary .complete-forward-arrow svg { width: 36px; height: 16px; overflow: visible; }
+.complete-summary .complete-weight-arrow svg { display: block; }
+
+/* Complexity explorer: all graph/state classes are independent of animation cleanup. */
+.complexity-panel .complexity-visual { display: block; padding: 18px; }
+.complexity-panel .complexity-reading-guide { color: var(--muted); line-height: 1.6; }
+.complexity-panel .complexity-chain-scroll { overflow-x: auto; padding: 8px 16px 20px; }
+.complexity-panel .complexity-chain-canvas { width: max-content; min-width: 100%; }
+.complexity-panel .complexity-chain { display: flex; align-items: center; gap: 38px; position: relative; width: max-content; min-width: 100%; padding: 170px 22px 145px; }
+.complexity-panel .complexity-forward-chain, .complexity-panel .complexity-forward-heading { color: var(--forward); }
+.complexity-panel .complexity-backward-chain { flex-direction: row-reverse; justify-content: flex-start; color: var(--backward); padding-top: 520px; }
+.complexity-panel .complexity-backward-heading { color: var(--backward); margin: 10px 22px 0 0; text-align: right; }
+.complexity-panel .complexity-network-edges { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.complexity-panel .complexity-tensor-slot { position: relative; flex: 0 0 88px; width: 88px; }
+.complexity-panel .complexity-node { position: relative; z-index: 1; border: 2px solid currentColor; border-radius: 10px; min-height: 70px; padding: 12px 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: white; font-size: 0.9rem; }
+.complexity-panel .complexity-node small { margin-top: 5px; font-size: 0.7rem; color: var(--muted); }
+.complexity-panel .complexity-storage { display: block; position: absolute; top: calc(100% + 9px); left: 50%; transform: translateX(-50%); width: 110px; color: var(--muted); text-align: center; font-size: 0.7rem; line-height: 1.4; }
+.complexity-panel .complexity-operation-slot { position: relative; flex: 0 0 76px; width: 76px; }
+.complexity-panel .complexity-operation { position: relative; z-index: 1; width: 66px; height: 66px; margin: auto; display: flex; align-items: center; justify-content: center; border: 2px solid currentColor; border-radius: 50%; background: white; font-weight: 750; }
+.complexity-panel .complexity-operation-note { position: absolute; top: calc(100% + 20px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 205px; text-align: center; font-size: 0.7rem; line-height: 1.7; }
+.complexity-panel .complexity-operation-note small, .complexity-panel .complexity-operation-note strong { display: block; }
+.complexity-panel .complexity-operation-note small { color: var(--muted); font-size: 0.68rem; }
+.complexity-panel .complexity-operation-note strong { font-size: 0.82rem; }
+.complexity-panel .complexity-vertical-operand { position: absolute; bottom: calc(100% + 68px); left: 50%; transform: translateX(-50%); }
+.complexity-panel .complexity-vertical-operand .complexity-storage { top: auto; bottom: calc(100% + 8px); }
+.complexity-panel .complexity-branch-anchor { position: relative; flex: 0 0 76px; width: 76px; }
+.complexity-panel .complexity-weight-branch { position: absolute; bottom: calc(100% + 260px); right: 0; display: flex; flex-direction: row-reverse; align-items: center; gap: 38px; }
+.complexity-panel .complexity-ellipsis { position: relative; flex: 0 0 42px; font-size: 2rem; text-align: center; }
+.complexity-panel .complexity-skipped { opacity: 0.35; }
+.complexity-panel .complexity-skipped .complexity-node, .complexity-panel .complexity-skipped .complexity-operation { border-style: dashed; }
+.complexity-panel .complexity-released { opacity: 0.45; border-style: dashed; }
+.complexity-panel .complexity-operation-active { background: var(--green-light); border-color: var(--green); color: var(--green); box-shadow: 0 0 0 5px rgba(57,135,92,.15); }
+.complexity-panel .complexity-operand-active { background: #e3e6eb; border-color: #747e8b; color: #38414c; animation: complexityOperandPulse 1.2s ease-in-out infinite; }
+.complexity-panel .complexity-result-active { background: var(--forward-light); box-shadow: 0 0 0 5px rgba(61,115,217,.14); }
+.complexity-panel .complexity-backward-chain .complexity-result-active { background: var(--backward-light); box-shadow: 0 0 0 5px rgba(216,75,75,.14); }
+@keyframes complexityOperandPulse { 0%, 100% { box-shadow: 0 0 0 2px rgba(109,119,134,.1); } 50% { box-shadow: 0 0 0 7px rgba(109,119,134,.25); } }
+@media (prefers-reduced-motion: reduce) { .complexity-panel .complexity-operand-active { animation: none; box-shadow: 0 0 0 4px rgba(109,119,134,.2); } }
+.complexity-panel .complexity-navigation { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 18px; border-top: 1px solid var(--border); }
+.complexity-panel .complexity-navigation button { padding: 10px 14px; }
+.complexity-panel .complexity-step-description { padding: 0 18px 18px; line-height: 1.6; margin: 0; }
+.complexity-panel .complexity-memory-summary { padding: 16px; background: var(--green-light); color: var(--text); border-radius: 10px; line-height: 1.8; margin-top: 14px; }
+.complexity-panel .complexity-assumptions { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--border); padding-top: 15px; }
+.complexity-panel #complexity-derivation { line-height: 1.8; }
+.complexity-panel button:focus-visible, .complexity-panel .complexity-chain-scroll:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+@media (max-width: 560px) {
+  .complexity-panel .complexity-visual { padding: 10px; }
+  .complexity-panel .complexity-navigation { padding: 12px; }
+}
+
+/* Readable, separately labeled derivation components for every case. */
+.complexity-panel .complexity-derivation-components { margin: 0; padding-left: 22px; }
+.complexity-panel .complexity-derivation-components li { padding-left: 5px; margin-bottom: 18px; }
+.complexity-panel .complexity-derivation-components li:last-child { margin-bottom: 0; }
+.complexity-panel .complexity-description-row { display: block; margin-bottom: 8px; }

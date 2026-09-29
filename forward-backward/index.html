@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8" />
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  />
+
+  <title>Backpropagation Complexity Visualizer</title>
+
+  <link
+    rel="stylesheet"
+    href="style.css"
+  />
+
+
+  <!-- =====================================================
+       MATHJAX
+  ====================================================== -->
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['\\[', '\\]']]
+      }
+    };
+  </script>
+
+  <script
+    defer
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+  </script>
+
+</head>
+
+
+<body>
+
+
+  <!-- =====================================================
+       HEADER
+  ====================================================== -->
+
+  <header>
+
+    <h1>
+      Backpropagation Complexity Visualizer
+    </h1>
+
+    <p class="subtitle">
+      Follow values forward through the network and gradients backward
+      through each layer.
+    </p>
+
+  </header>
+
+
+
+  <main>
+
+
+    <!-- =====================================================
+         NETWORK PANEL
+    ====================================================== -->
+
+    <section class="panel network-panel">
+
+
+      <!-- -------------------------------------------------
+           PANEL HEADING
+      -------------------------------------------------- -->
+
+      <div class="panel-heading">
+
+        <div>
+
+          <h2>Neural Network</h2>
+
+          <p id="network-status">
+            Begin with the input batch \(X_1\).
+          </p>
+
+        </div>
+
+
+        <div class="legend">
+
+          <span class="legend-item forward-key">
+            Forward
+          </span>
+
+          <span class="legend-item backward-key">
+            Backward
+          </span>
+
+        </div>
+
+      </div>
+
+
+
+      <!-- -------------------------------------------------
+           NETWORK GRAPH
+      -------------------------------------------------- -->
+
+      <div class="network-scroll">
+
+
+        <div
+          id="network"
+          class="network"
+        >
+
+
+          <!-- =================================================
+               FIRST LAYER
+          ================================================== -->
+
+
+          <!-- X1 -->
+
+          <div
+            class="value-node"
+            id="x1"
+          >
+
+            <div class="node-name">
+              X<sub>1</sub>
+            </div>
+
+            <div class="shape">
+              d × b
+            </div>
+
+          </div>
+
+
+
+          <!-- W1 + MATRIX MULTIPLICATION -->
+
+          <div
+            class="layer"
+            data-layer="1"
+          >
+
+            <div
+              class="weight-node"
+              id="w1"
+            >
+
+              <div>
+                W<sub>1</sub>
+              </div>
+
+              <div class="shape">
+                d × d
+              </div>
+
+            </div>
+
+
+            <div class="weight-arrow">
+              ↓
+            </div>
+
+
+            <div
+              class="operation-node matmul"
+              id="mm1"
+            >
+              <span>MM</span>
+            </div>
+
+          </div>
+
+
+
+          <!-- Z1 -->
+
+          <div
+            class="value-node"
+            id="z1"
+          >
+
+            <div class="node-name">
+              Z<sub>1</sub>
+            </div>
+
+            <div class="shape">
+              d × b
+            </div>
+
+          </div>
+
+
+
+          <!-- SIGMOID -->
+
+          <div
+            class="operation-node activation"
+            id="sigmoid1"
+          >
+            <span>σ</span>
+          </div>
+
+
+
+          <!-- X2 -->
+
+          <div
+            class="value-node"
+            id="x2"
+          >
+
+            <div class="node-name">
+              X<sub>2</sub>
+            </div>
+
+            <div class="shape">
+              d × b
+            </div>
+
+          </div>
+
+
+
+          <!-- =================================================
+               INTERMEDIATE LAYERS
+          ================================================== -->
+
+          <div
+            class="ellipsis"
+            id="ellipsis"
+          >
+
+            <span class="ellipsis-dot">·</span>
+            <span class="ellipsis-dot">·</span>
+            <span class="ellipsis-dot">·</span>
+
+          </div>
+
+
+
+          <!-- =================================================
+               FINAL LAYER
+          ================================================== -->
+
+
+          <!-- Xn -->
+
+          <div
+            class="value-node"
+            id="xn"
+          >
+
+            <!--
+              This label is given its own ID because during
+              backpropagation JavaScript changes:
+
+                  X_n
+
+              into:
+
+                  ∂L / ∂X_n
+            -->
+
+            <div
+              class="node-name"
+              id="xn-label"
+            >
+              X<sub>n</sub>
+            </div>
+
+            <div class="shape">
+              d × b
+            </div>
+
+          </div>
+
+
+
+          <!-- Wn + MATRIX MULTIPLICATION -->
+
+          <div
+            class="layer"
+            data-layer="n"
+          >
+
+
+            <div
+              class="weight-node"
+              id="wn"
+            >
+
+              <!--
+                During backpropagation this changes from:
+
+                    W_n
+
+                into:
+
+                    ∂L / ∂W_n
+              -->
+
+              <div id="wn-label">
+                W<sub>n</sub>
+              </div>
+
+              <div class="shape">
+                d × d
+              </div>
+
+            </div>
+
+
+
+            <div class="weight-arrow">
+              ↓
+            </div>
+
+
+
+            <div
+              class="operation-node matmul"
+              id="mmn"
+            >
+              <span>MM</span>
+            </div>
+
+
+          </div>
+
+
+
+          <!-- Zn -->
+
+          <div
+            class="value-node"
+            id="zn"
+          >
+
+            <!--
+              During backpropagation this changes from:
+
+                  Z_n
+
+              into:
+
+                  ∂L / ∂Z_n
+            -->
+
+            <div
+              class="node-name"
+              id="zn-label"
+            >
+              Z<sub>n</sub>
+            </div>
+
+            <div class="shape">
+              d × b
+            </div>
+
+          </div>
+
+
+
+          <!-- FINAL FUNCTION -->
+
+          <div
+            class="operation-node loss-function"
+            id="loss-function"
+          >
+            <span>f</span>
+          </div>
+
+
+
+          <!-- LOSS -->
+
+          <div
+            class="loss-node"
+            id="loss"
+          >
+            L
+          </div>
+
+
+        </div>
+
+      </div>
+
+
+
+      <!-- =====================================================
+           SVG ARROW LAYER
+
+           Forward and backward arrows are an here by JS.
+      ====================================================== -->
+
+      <svg id="network-arrows"></svg>
+
+
+    </section>
+
+
+
+    <!-- =====================================================
+         CONTROLS
+    ====================================================== -->
+
+    <section class="panel controls-panel">
+
+
+      <div class="controls">
+
+
+        <button id="reset-btn">
+          Reset
+        </button>
+
+
+        <button id="back-btn">
+          ← Previous
+        </button>
+
+
+        <button
+          id="next-btn"
+          class="primary"
+        >
+          Start Forward Pass →
+        </button>
+
+
+      </div>
+
+
+
+      <div class="progress">
+
+        <span id="phase-label">
+          Ready
+        </span>
+
+        <span id="step-label">
+          Step 0
+        </span>
+
+      </div>
+
+
+    </section>
+
+
+
+    <!-- =====================================================
+         STEP EXPLANATION
+    ====================================================== -->
+
+    <section class="panel explanation-panel">
+
+
+      <div
+        class="step-number"
+        id="step-number"
+      >
+        0
+      </div>
+
+
+
+      <div class="step-content">
+
+
+        <h2 id="step-title">
+          Ready
+        </h2>
+
+
+        <p id="step-description">
+          Begin with the input \(X_1\). During the forward pass,
+          information moves from left to right through the network.
+        </p>
+
+
+
+        <div
+          id="equation"
+          class="equation"
+        >
+
+          \[
+          X_1
+          \rightarrow
+          Z_1
+          \rightarrow
+          X_2
+          \rightarrow
+          \cdots
+          \rightarrow
+          Z_n
+          \rightarrow
+          L
+          \]
+
+        </div>
+
+
+      </div>
+
+
+    </section>
+
+
+
+    <!-- =====================================================
+         DIMENSIONS PANEL
+    ====================================================== -->
+
+    <section class="panel dimension-panel">
+
+
+      <h2>
+        Dimensions
+      </h2>
+
+
+      <p>
+        Watch how the tensor dimensions determine the amount of work
+        performed by each operation.
+      </p>
+
+
+
+      <div id="dimension-display">
+
+
+        <!-- Xi -->
+
+        <div class="matrix-card">
+
+          <div class="matrix-name">
+            X<sub>i</sub>
+          </div>
+
+          <div class="matrix-shape">
+            d × b
+          </div>
+
+        </div>
+
+
+
+        <div class="operator">
+          →
+        </div>
+
+
+
+        <!-- NETWORK -->
+
+        <div class="matrix-card">
+
+          <div class="matrix-name">
+            Network
+          </div>
+
+          <div class="matrix-shape">
+            n layers
+          </div>
+
+        </div>
+
+
+
+        <div class="operator">
+          →
+        </div>
+
+
+
+        <!-- LOSS -->
+
+        <div class="matrix-card">
+
+          <div class="matrix-name">
+            L
+          </div>
+
+          <div class="matrix-shape">
+            scalar
+          </div>
+
+        </div>
+
+
+      </div>
+
+
+    </section>
+
+    <!-- =====================================================
+        COMPLEXITY ANALYSIS
+    ====================================================== -->
+
+    <section class="panel complexity-panel">
+
+    <div class="complexity-heading">
+        <div>
+        <h2>Complexity Analysis</h2>
+        <p>
+            Use the computation graph to see where the time and memory
+            complexity of forward propagation and backpropagation comes from.
+        </p>
+        </div>
+
+        <div class="complexity-mode-toggle">
+        <button
+            id="complexity-time-btn"
+            class="complexity-mode-btn active"
+            type="button"
+        >
+            Time Complexity
+        </button>
+
+        <button
+            id="complexity-space-btn"
+            class="complexity-mode-btn"
+            type="button"
+        >
+            Space Complexity
+        </button>
+        </div>
+    </div>
+
+
+    <!-- CASE SELECTOR -->
+
+    <div class="complexity-cases">
+
+        <button
+        class="complexity-case-btn active"
+        data-complexity-case="1"
+        type="button"
+        >
+        <span class="complexity-case-number">1</span>
+        <span class="complexity-case-label">
+            Inference Only
+        </span>
+        </button>
+
+        <button
+        class="complexity-case-btn"
+        data-complexity-case="2"
+        type="button"
+        >
+        <span class="complexity-case-number">2</span>
+        <span class="complexity-case-label">
+            Forward Pass — Save for Backpropagation
+        </span>
+        </button>
+
+        <button
+        class="complexity-case-btn"
+        data-complexity-case="3"
+        type="button"
+        >
+        <span class="complexity-case-number">3</span>
+        <span class="complexity-case-label">
+            Full Backward Pass
+        </span>
+        </button>
+
+        <button
+        class="complexity-case-btn"
+        data-complexity-case="4"
+        type="button"
+        >
+        <span class="complexity-case-number">4</span>
+        <span class="complexity-case-label">
+            Gradient for W₁ Only
+        </span>
+        </button>
+
+    </div>
+
+
+    <!-- VISUALIZATION AREA -->
+
+    <div class="complexity-workspace">
+
+        <div class="complexity-workspace-heading">
+        <div>
+            <span
+            id="complexity-category-label"
+            class="complexity-category-label"
+            >
+            TIME COMPLEXITY
+            </span>
+
+            <h3 id="complexity-title">
+            1. Inference Only
+            </h3>
+        </div>
+
+        <div
+            id="complexity-result"
+            class="complexity-result"
+        >
+            \(O(nbd^2)\)
+        </div>
+        </div>
+
+
+        <!--
+        The complexity controller renders all eight cases inside
+        this container.
+
+        IMPORTANT:
+        This is intentionally separate from #network.
+        Nothing here modifies the working forward/backward demo.
+        -->
+
+        <div
+        id="complexity-visual"
+        class="complexity-visual"
+        >
+        <noscript>Enable JavaScript to explore the eight complexity cases.</noscript>
+        </div>
+
+        <div class="complexity-navigation" role="group" aria-label="Complexity walkthrough">
+          <button id="complexity-reset" type="button">Reset walkthrough</button>
+          <button id="complexity-previous" type="button">← Previous</button>
+          <button id="complexity-next" type="button">Next →</button>
+          <span id="complexity-progress" aria-live="polite"></span>
+        </div>
+        <p id="complexity-step-description" class="complexity-step-description" aria-live="polite"></p>
+
+
+        <!-- EXPLANATION / DERIVATION -->
+
+        <div
+        id="complexity-explanation"
+        class="complexity-explanation"
+        >
+
+        <h3>Where does the complexity come from?</h3>
+
+        <div id="complexity-derivation">
+
+            \[
+            Z_i = W_iX_i
+            \]
+
+            \[
+            (d\times d)(d\times b)
+            \rightarrow
+            (d\times b)
+            \]
+
+            \[
+            T_{\mathrm{mm}} = O(bd^2)
+            \]
+
+            \[
+            X_{i+1}=\sigma(Z_i)
+            \qquad
+            T_{\sigma}=O(bd)
+            \]
+
+        </div>
+
+        </div>
+
+    </div>
+
+    </section>
+
+  </main>
+
+
+
+
+  <!-- =====================================================
+       FOOTER
+  ====================================================== -->
+
+  <footer>
+
+    Interactive visualization of forward propagation and
+    backpropagation through a deep neural network.
+
+  </footer>
+
+
+
+  <!-- =====================================================
+       JAVASCRIPT
+  ====================================================== -->
+
+  <script src="script.js"></script>
+
+
+</body>
+
+</html>

@@ -2,9 +2,9 @@
 
 Interactive visualizations for understanding deep learning algorithms and papers.
 
-## Demos
+## 1. Perceptron
 
-### [Rosenblatt's Perceptron Algorithm](./perceptron/)
+### 1.1 [Rosenblatt's Perceptron Algorithm](./perceptron/)
 
 [▶ Launch Interactive Demo](https://cadyehoffmann.github.io/deep-learning-demos/perceptron/)
 
@@ -12,10 +12,26 @@ An interactive visualization of the perceptron learning algorithm. Watch the mod
 
 **Concepts:** linear classification, decision boundaries, weight vectors, perceptron updates, data space, and weight space.
 
-### [Backpropagation Explorer](./backprop/)
+## 2. Backpropagation
+
+Start with **2.1** to see how backpropagation trains a concrete neural network. **2.2** generalizes the forward/backward computations to an $n$-layer tensor view and explains their time and space costs.
+
+### 2.1 [Backpropagation Training Visualizer](./backprop/)
 
 [▶ Launch Interactive Demo](https://cadyehoffmann.github.io/deep-learning-demos/backprop/)
 
-An interactive visualization of forward propagation, backpropagation, and gradient descent in a small neural network. Step through the forward calculations, trace gradients backward using the chain rule, interpret derivatives using the "penny" question, and watch the network learn over repeated training iterations.
+A concrete numerical walkthrough of forward propagation, prediction/loss, backpropagation through the chain rule, gradients, gradient descent, and parameter updates. Interpret weight gradients using the “penny” question and watch the small network train over repeated iterations.
 
-**Concepts:** forward propagation, sigmoid activations, loss, backpropagation, chain rule, gradients, gradient descent, weight updates, and neural network training.
+**Concepts:** forward propagation, sigmoid activations, prediction, loss, backpropagation, chain rule, gradients, gradient descent, weight and bias updates, and neural network training.
+
+Conceptual reference: [Rumelhart, Hinton & Williams (1986)](https://www.nature.com/articles/323533a0) for learning through backpropagation.
+
+### 2.2 [Backpropagation Complexity Visualizer](./forward-backward/)
+
+[▶ Launch Interactive Demo](https://cadyehoffmann.github.io/deep-learning-demos/forward-backward/)
+
+A general $n$-layer tensor view of forward propagation and backpropagation. Follow gradient branching, inspect tensor dimensions, and explore four time-complexity cases and four space-complexity cases to understand the computational costs of inference and training.
+
+**Concepts:** matrix multiplication, activations, tensor dimensions, gradient flow, weight-gradient and input-gradient branches, time complexity, saved forward values, reusable gradient buffers, and space complexity.
+
+Conceptual reference: [Baydin et al. (2018)](https://papers.baulab.info/papers/also/Baydin-2018.pdf) for derivative flow and automatic differentiation. The eight complexity cases and derivations follow the course exercise and notes.

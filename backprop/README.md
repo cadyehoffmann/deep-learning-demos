@@ -1,143 +1,139 @@
-# Backpropagation Explorer
+# Backpropagation Training Visualizer
 
-An interactive visualization of the forward pass, backpropagation, and gradient descent in a small neural network.
+A concrete numerical walkthrough of neural-network training: forward propagation, prediction and loss, backpropagation through the chain rule, gradients, gradient descent, and parameter updates.
 
 [▶ Launch Interactive Demo](https://cadyehoffmann.github.io/deep-learning-demos/backprop/)
 
-This demo shows how values move forward through a neural network to produce a prediction and loss, then traces how gradients move backward through the same computation graph using the chain rule.
-
-Based on ideas introduced in [Baydin 2018](https://papers.baulab.info/papers/also/Baydin-2018.pdf).
+Follow one example through a small network, inspect the calculations and derivatives, and watch repeated training change the prediction, loss, weights, and biases.
 
 ## The Network
 
 The network contains:
 
-- **2 inputs:** x₁ and x₂
-- **2 hidden neurons:** h₁ and h₂
-- **1 output:** ŷ
-- **Sigmoid activations**
-- **Squared-error loss**
+- **2 inputs:** $x_1$ and $x_2$
+- **2 hidden neurons:** $h_1$ and $h_2$
+- **1 output:** the prediction $\hat y$
+- **6 weights:** $w_1$ through $w_6$
+- **3 biases:** $b_1$, $b_2$, and $b_3$
+- **Sigmoid activations:** $\sigma(z)=1/(1+e^{-z})$
+- **Squared-error loss:** $L=\tfrac12(\hat y-y)^2$, where $y$ is the target
 
-For the first hidden neuron,
+The hidden neurons compute weighted sums followed by activations:
 
-z₁ = w₁x₁ + w₂x₂ + b₁
+$$
+z_1=w_1x_1+w_2x_2+b_1,\qquad h_1=\sigma(z_1)
+$$
 
-and
-
-h₁ = σ(z₁)
-
-The second hidden neuron is computed similarly:
-
-z₂ = w₃x₁ + w₄x₂ + b₂
-
-and
-
-h₂ = σ(z₂)
+$$
+z_2=w_3x_1+w_4x_2+b_2,\qquad h_2=\sigma(z_2).
+$$
 
 The output neuron combines the hidden activations:
 
-z₃ = w₅h₁ + w₆h₂ + b₃
+$$
+z_3=w_5h_1+w_6h_2+b_3,\qquad \hat y=\sigma(z_3).
+$$
 
-and produces the prediction
-
-ŷ = σ(z₃)
-
-The loss is
-
-L = ½(ŷ - y)²
-
-where **y** is the target value.
-
-## Forward Propagation
+## Forward Propagation and Loss
 
 The forward pass evaluates the network from inputs to loss:
 
-**x₁, x₂ → hidden layer → output → loss**
+**Inputs → hidden layer → prediction → loss**
 
-The demo walks through each computation individually, showing both the numerical values in the network and a detailed calculation for the current operation.
+The demo walks through each computation individually, showing the numerical values in the network alongside a detailed calculation for the current operation. This distinguishes the weighted sums $z_1,z_2,z_3$ from the activated values $h_1,h_2,\hat y$.
 
-This makes it possible to see the distinction between the weighted sums **z₁, z₂, z₃** and the activated neuron values **h₁, h₂, ŷ**.
+The prediction is compared with the target using:
 
-## Backpropagation
+$$
+L=\frac12(\hat y-y)^2.
+$$
 
-Backpropagation moves through the computation graph in the opposite direction.
+## Backpropagation and the Chain Rule
 
-At each operation, the chain rule can be understood as:
+Backpropagation moves through the computation graph in the opposite direction. At each operation, the chain rule combines:
 
-**upstream gradient × local derivative = whole gradient**
+**Upstream gradient × local derivative = whole gradient**
 
-The **upstream gradient** measures how the loss responds to the value farther downstream.
+- **Upstream gradient:** how the loss responds to a downstream value.
+- **Local derivative:** how the current operation responds to its input.
+- **Whole gradient:** their product, which continues backward through the network.
 
-The **local derivative** measures how the current operation responds to its own input.
+For example, the output neuron gives:
 
-Multiplying them produces the gradient that continues backward through the network.
+$$
+\frac{\partial L}{\partial \hat y}=\hat y-y,
+\qquad
+\frac{\partial \hat y}{\partial z_3}=\hat y(1-\hat y),
+$$
 
-The demo exposes these calculations one operation at a time so that each numerical gradient can be traced back to the derivatives that produced it.
+$$
+\frac{\partial L}{\partial z_3}
+=\frac{\partial L}{\partial \hat y}
+\frac{\partial \hat y}{\partial z_3}.
+$$
 
-## The "Penny" Question
+The demo exposes these calculations one operation at a time, tracing the numerical gradients back to the derivatives that produced them. Weight gradients describe how sensitive the loss is to each weight; bias gradients are used when updating the biases too.
 
-The Penny Question gives an intuitive interpretation of a gradient.
+## The “Penny” Question
 
-For a weight w, the derivative
-
-∂L/∂w
-
-describes how sensitive the loss is to a small change in that weight.
-
-If the weight changes by 0.01, the resulting change in loss can be approximated by
-
-ΔL ≈ (∂L/∂w)Δw
-
-This connects the derivative calculated during backpropagation to the question:
+Select a weight to interpret its gradient as a small-change estimate:
 
 **If this weight changed by one penny, approximately how much would the loss change?**
 
-## Gradient Descent
+For a change $\Delta w=0.01$,
 
-Once backpropagation has calculated the gradients, the network updates its parameters using gradient descent:
+$$
+\Delta L\approx\frac{\partial L}{\partial w}\Delta w.
+$$
 
-w_new = w_old - η(∂L/∂w)
+This connects the derivative calculated during backpropagation to a concrete interpretation of the loss's sensitivity. It is a local approximation, not an exact prediction for arbitrary weight changes.
 
-where **η** is the learning rate.
+## Gradient Descent and Parameter Updates
 
-The gradient tells us how changing a parameter affects the loss. Gradient descent moves the parameter in the opposite direction of that gradient in order to reduce the loss.
+Backpropagation calculates the gradients. Gradient descent uses them to change the parameters:
+
+$$
+w_{\mathrm{new}}=w_{\mathrm{old}}-\eta\frac{\partial L}{\partial w},
+\qquad
+b_{\mathrm{new}}=b_{\mathrm{old}}-\eta\frac{\partial L}{\partial b},
+$$
+
+where $\eta$ is the learning rate. The update moves each parameter opposite its gradient to seek a lower loss. The size of that update depends on the learning rate.
 
 ## Watching the Network Learn
 
-The demo can continue training the network for multiple iterations.
+Each training iteration repeats:
 
-The training history tracks:
+**Forward pass → loss → backward pass → gradients → parameter update**
 
-- prediction ŷ
-- loss
-- weights w₁ through w₆
-- biases b₁ through b₃
+Repeated training uses the current input example and target. The training history tracks:
 
-This makes it possible to watch the prediction move toward the target, the loss decrease, and the individual parameters change as gradient descent repeatedly updates the network.
+- Prediction $\hat y$
+- Loss
+- Weights $w_1$ through $w_6$
+- Biases $b_1$ through $b_3$
+
+This lets you observe how parameter updates affect the prediction and loss over time.
 
 ## Interaction
 
-The demo allows you to:
+1. Set the inputs, target, biases, and learning rate.
+2. Choose **Train 1**, **Train 25**, or **Train 100**.
+3. Use **Step Forward** to inspect the forward calculations.
+4. Use **Step Backward** to follow backpropagation and inspect upstream gradients and local derivatives.
+5. Select a weight to explore the Penny Question.
+6. Use **Update Weights** to apply gradient descent to the weights and biases.
 
-- Step through the forward pass one operation at a time
-- Step backward through the gradient calculations
-- Inspect upstream gradients and local derivatives
-- Use the Penny Question to interpret individual weight gradients
-- Apply a gradient-descent update
-- Train the network for 1, 25, or 100 iterations
-- Change the inputs, target, learning rate, and biases
+**Train 1** is the manual walkthrough mode. With **Train 25** or **Train 100** selected, complete the first forward/backward/update cycle manually; the demo then runs the remaining iterations automatically and displays the training history. **Reset** returns the demo to its initial state.
 
 ## Purpose
 
-This project was built as an interactive learning tool for understanding what backpropagation is actually computing, particularly the relationship between:
-
-- forward propagation
-- weighted sums and activations
-- loss
-- derivatives
-- the chain rule
-- gradient propagation
-- parameter updates
-- gradient descent
+This demo makes the relationship between forward propagation, weighted sums and activations, prediction error, derivatives, the chain rule, gradients, and gradient-descent updates visible through concrete numerical calculations.
 
 It is part of a collection of interactive visualizations for understanding deep learning algorithms and papers.
+
+## References
+
+The conceptual foundation for this demo's backpropagation learning is [Rumelhart, Hinton & Williams (1986), *Learning representations by back-propagating errors*](https://www.nature.com/articles/323533a0). David E. Rumelhart, Geoffrey E. Hinton, and Ronald J. Williams. *Nature*, 323, 533–536.
+
+The demo uses a small numerical network to illustrate these learning principles; its particular network, interface, and explanatory examples are educational implementation choices.
