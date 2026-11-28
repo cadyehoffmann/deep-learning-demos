@@ -80,3 +80,7 @@
 #reasoning .r-conclusion p{font-size:17px;line-height:1.65}
 @media(max-width:850px){#reasoning .r-playback{align-items:start}#reasoning .r-playback>div:last-child{text-align:left}}
 @media(max-width:540px){#reasoning #r-description{font-size:18px}#reasoning .r-actions{flex-wrap:wrap}#reasoning .r-actions button{padding:8px 10px;font-size:14px}#reasoning #r-step{font-size:15px}#reasoning #r-training-reward,#reasoning #r-reward-rules{font-size:16px}#reasoning .r-actual-reward{font-size:15px}}
+
+/* Reuse the probability-bar whale as a colorable tab glyph. */
+#reasoning .r-experiments .r-tab-whale{display:inline-block;flex:0 0 22px;width:22px;height:20px;opacity:1;background-color:#4d6bfe;-webkit-mask:url('../assets/deepseek-whale.svg') center / contain no-repeat;mask:url('../assets/deepseek-whale.svg') center / contain no-repeat}
+#reasoning .r-experiments button[aria-pressed=true] .r-tab-whale{background-color:var(--accent-ink)}

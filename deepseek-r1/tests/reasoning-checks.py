@@ -28,8 +28,12 @@ def run():
         page.wait_for_function('window.reasoningDemo?.state.data && !reasoningDemo.state.busy && reasoningDemo.state.examples',timeout=30000)
         snap=lambda:page.evaluate('reasoningDemo.snapshot')
         def idle():page.wait_for_function('!reasoningDemo.state.busy',timeout=30000)
-        def choose(e):page.locator('[data-experiment='+e+']').click();idle()
+        def choose(e):
+            page.locator('[data-experiment='+e+']').click();idle()
+            assert page.evaluate("[...document.querySelectorAll('[data-experiment]')].every(b=>getComputedStyle(b.querySelector('.r-tab-whale')).backgroundColor===(b.getAttribute('aria-pressed')==='true'?'rgb(16, 24, 39)':'rgb(77, 107, 254)'))"),'Tab whale colors do not follow the selected experiment'
         check('Actual checkpoint loaded under a GitHub Pages repository prefix',snap()['frame']['asset']['parameters']==102912 and not failed)
+        check('Whale tabs use the requested labels instead of letter badges',page.locator('[data-experiment]').all_text_contents()==[' Learning to Reason',' KL Regularization',' Penalizing Length',' Reward Hacking'])
+        check('Tab whales reuse the local asset with navy active and blue inactive colors',page.evaluate("(()=>{const asset=document.querySelector('.policy-whale').src;return [...document.querySelectorAll('[data-experiment]')].every(b=>{const i=b.querySelector('.r-tab-whale'),s=getComputedStyle(i);return i.getAttribute('aria-hidden')==='true'&&s.maskImage.includes(asset)&&s.opacity==='1'&&s.backgroundColor===(b.getAttribute('aria-pressed')==='true'?'rgb(16, 24, 39)':'rgb(77, 107, 254)')&&i.getBoundingClientRect().width<=22})})()"))
         check('Only one Demo 2 visualization and four experiment selectors',page.locator('#reasoning .r-panel').count()==1 and page.locator('[data-experiment]').count()==4)
         check('Primary question is prominent and technically grounded','Will a model learn to show its work' in page.locator('#r-investigation').inner_text() and 'pretraining' in page.locator('#r-description').inner_text())
         check('Initial checkpoint is the shared base',snap()['frame']['asset']['sha256']==page.evaluate('reasoningDemo.state.data.base.sha256'))

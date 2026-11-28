@@ -35,3 +35,15 @@ A general $n$-layer tensor view of forward propagation and backpropagation. Foll
 **Concepts:** matrix multiplication, activations, tensor dimensions, gradient flow, weight-gradient and input-gradient branches, time complexity, saved forward values, reusable gradient buffers, and space complexity.
 
 Conceptual reference: [Baydin et al. (2018)](https://papers.baulab.info/papers/also/Baydin-2018.pdf) for derivative flow and automatic differentiation. The eight complexity cases and derivations follow the course exercise and notes.
+
+## 3. DeepSeek-R1
+
+### 3.1 [DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning](./deepseek-r1/)
+
+[▶ Launch Interactive Demos](https://cadyehoffmann.github.io/deep-learning-demos/deepseek-r1/)
+
+Two interactive demonstrations accompany the DeepSeek-R1 paper. **Learning from Relative Rewards** shows how group-relative rewards update a policy. **How Rewards Shape Reasoning** uses a miniature language model to explore correctness rewards, KL regularization, length penalties, and imperfect verifiers, with genuine training checkpoints and browser-based inference.
+
+**Concepts:** Group Relative Policy Optimization (GRPO), verifiable rewards, KL regularization, scratchpad behavior, and reward hacking.
+
+Conceptual reference: [DeepSeek-AI (2025)](https://arxiv.org/abs/2501.12948).
