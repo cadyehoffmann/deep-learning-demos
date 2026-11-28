@@ -1,0 +1,155 @@
+{
+  "date": "2026-11-28",
+  "environment": {
+    "browser": "Installed Google Chrome, headless, macOS arm64",
+    "torch": "2.15.0",
+    "torchThreads": 2
+  },
+  "numerical": {
+    "parameters": 102912,
+    "uniqueCheckpoints": 36,
+    "validatedConfigurationCheckpointRecords": 42,
+    "evaluationCompletionsPerCheckpoint": 1000,
+    "independentlyRecomputedKLCheckpoints": 36,
+    "realGradientDirectionCheck": true
+  },
+  "reproduction": {
+    "independentRuns": 7,
+    "uniqueCheckpointHashesMatched": 36,
+    "configurationCheckpointEvaluationsMatched": 42,
+    "allGeneratedEvaluationCompletionsMatched": true
+  },
+  "demo1": {
+    "numericalTests": 22,
+    "browserChecks": 62,
+    "errors": []
+  },
+  "demo2": {
+    "browserChecks": 82,
+    "maxLogitError": 2.0319050579864495e-06,
+    "viewports": [
+      1440,
+      1024,
+      768,
+      390
+    ],
+    "browserErrors": [],
+    "failedLocalRequests": []
+  },
+  "inference": {
+    "samples": 110,
+    "medianMilliseconds": 2.8000001907348633,
+    "p95Milliseconds": 9.800000190734863,
+    "maxMilliseconds": 12.300000190734863,
+    "includesCheckpointFetch": true,
+    "network": "Local temporary HTTP server; not a remote network benchmark"
+  },
+  "trainingProbe": [
+    {
+      "backend": "webgl",
+      "maxLogitError": 1.430511474609375e-06,
+      "samplingForwardMs": 23455.400000572205,
+      "gradientUpdateMs": 8442.20000076294,
+      "warmForwardMs": 191.5999994277954,
+      "warmGradientMs": 51.40000057220459,
+      "loss": -0.3195512890815735,
+      "expectedLoss": -0.3195512890815735,
+      "tensorsBefore": 34,
+      "tensorsAfter": 94
+    },
+    {
+      "backend": "cpu",
+      "maxLogitError": 1.430511474609375e-06,
+      "samplingForwardMs": 6572,
+      "gradientUpdateMs": 2452,
+      "warmForwardMs": 6542.900000572205,
+      "warmGradientMs": 2482.0999994277954,
+      "loss": -0.3195512890815735,
+      "expectedLoss": -0.3195512890815735,
+      "tensorsBefore": 34,
+      "tensorsAfter": 94
+    }
+  ],
+  "trainingProbeCaveat": "Headless Chrome workload probe; cold timings include compilation and initialization, warm timings omit reward computation, KL, clipping and fresh resampling. These are not full training-run benchmarks.",
+  "nativeRecording": {
+    "pretrainSeconds": 16.502252083271742,
+    "runSeconds": {
+      "strict": 9.32178979087621,
+      "beta02": 10.138319499790668,
+      "beta1": 10.119375709444284,
+      "length002": 9.063238374888897,
+      "length005": 8.912558499723673,
+      "length01": 8.835608124732971,
+      "loose": 11.00209516659379
+    }
+  },
+  "preservation": {
+    "demo1JavaScriptAndCSSUnchanged": true,
+    "preexistingFilesChanged": [
+      "index.html",
+      "README.md",
+      "tests/browser-checks.py"
+    ],
+    "gitOperations": "No stage, commit, push, merge or deployment"
+  },
+  "uiRefinements": {
+    "demo1AdaptiveLayouts": 18,
+    "groupSizes": [
+      2,
+      4,
+      8,
+      14,
+      16,
+      32
+    ],
+    "widths": [
+      1440,
+      1024,
+      390
+    ],
+    "singleRowSideExtensionRemoved": "Reward collection remains centered; advantage return uses an outside rail to bypass the separate verifier box.",
+    "rewardAndAdvantageArrowDirectionsChecked": true,
+    "repeatPathBoxClearance": true,
+    "watchAnimationScenarios": [
+      [
+        1440,
+        4
+      ],
+      [
+        390,
+        32
+      ],
+      [
+        320,
+        4
+      ]
+    ],
+    "transitionSmoothScrollAndFocus": true,
+    "recordedVerifierExampleProvenance": true,
+    "liveSampleResetRace": true,
+    "modelAndRecordedAssetsUnchanged": true
+  },
+  "trainingConditionsAndPlayback": {
+    "trainingQuestionsPerUpdate": 32,
+    "responsesPerQuestion": 8,
+    "trainingCompletionsPerUpdate": 256,
+    "trainingUpdates": 200,
+    "evaluationQuestionDraws": 1000,
+    "evaluationCompletionsPerDraw": 1,
+    "checkpointUpdates": [
+      0,
+      25,
+      50,
+      100,
+      150,
+      200
+    ],
+    "playbackIntervalMilliseconds": 2500,
+    "stepPauseSampleResumeChecked": true,
+    "allConfigurationConclusionsChecked": true,
+    "trainingVersusEvaluationVerifierRewardsChecked": true,
+    "samplingAndVerifierStagesSeparated": true,
+    "stableWatchGeometryChecked": true,
+    "recordedAssetsUnchanged": true
+  }
+}

@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>TinyGPT browser workload probe</title><h1>TinyGPT browser workload probe</h1><p>Development validation only. Uses TensorFlow.js 4.22.0 from jsDelivr. This is not a training interface or a published training run.</p><pre id="result">Running WebGL and CPU probes…</pre><script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script><script type="module">
+import {probeTraining} from './performance-probe.js';
+const spec=await fetch('../assets/architecture.json').then(r=>r.json()),buffer=await fetch('../assets/base.bin').then(r=>r.arrayBuffer()),fixture=await fetch('./probe-fixture.json').then(r=>r.json());
+window.probeResults=[];
+for(const backend of ['webgl','cpu']){
+ try{probeResults.push(await probeTraining(spec,buffer,fixture,backend));}catch(error){probeResults.push({backend,error:error.message});}
+ document.getElementById('result').textContent=JSON.stringify(probeResults,null,2);
+}
+</script></html>

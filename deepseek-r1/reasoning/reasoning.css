@@ -1,0 +1,82 @@
+/* Scoped Demo 2 additions; collection theme tokens are inherited. */
+#reasoning{margin-top:48px;padding-top:28px;border-top:1px solid var(--line);overflow-anchor:none}
+#reasoning .r-panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+#reasoning .r-experiments{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#reasoning .r-experiments button{display:flex;gap:8px;align-items:center;justify-content:center;padding:11px 8px;font-size:15px}
+#reasoning .r-experiments button span{font-weight:800;opacity:.8}
+#reasoning .r-experiments button[aria-pressed=true]{background:var(--blue);color:var(--accent-ink);border-color:var(--blue)}
+#reasoning .r-intro{display:flex;gap:24px;align-items:center;min-height:115px;padding:18px 0}
+#reasoning .r-intro>p{flex:1;margin:0;font-size:17px;line-height:1.55}
+#reasoning #r-config-label{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;min-width:260px;font-weight:700;align-items:center}
+#reasoning select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px}
+#reasoning #r-supported{grid-column:1/-1;max-width:270px;font-size:12px;font-weight:400;color:var(--muted)}
+#reasoning .r-playback{display:flex;justify-content:space-between;gap:18px;align-items:center;padding:12px 0;border-block:1px solid var(--line)}
+#reasoning .r-playback strong{font-size:14px}#reasoning .r-playback p{font-size:13px;color:var(--muted);margin:3px 0 0}
+#reasoning .r-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}#reasoning #r-play{background:var(--blue);color:var(--accent-ink)}
+#reasoning #r-step{min-width:102px;text-align:right;font-variant-numeric:tabular-nums}
+#reasoning .r-question{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 14px}
+#reasoning .r-question span{color:var(--muted);font-size:13px}#reasoning #r-question{font-size:29px;font-weight:750;letter-spacing:.02em}
+#reasoning .r-responses{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#reasoning .r-response{border:4px solid var(--neutral-outline);border-radius:12px;padding:16px 18px;background:var(--bg);transition:border-color .35s ease;min-width:0}
+#reasoning .r-response[data-correct=true]{border-color:var(--green)}#reasoning .r-response[data-correct=false]{border-color:var(--red)}
+#reasoning .r-response h3{font-size:18px;font-weight:750}#reasoning .r-model-note{font-size:13px;color:var(--muted);margin:2px 0 5px}
+#reasoning .r-output{height:65px;display:flex;align-items:center;white-space:pre;font:700 clamp(25px,3.1vw,37px)/1.3 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:-.04em;color:var(--ink)}
+#reasoning .r-output .r-final{color:var(--blue)}#reasoning .r-token{animation:r-token-in .16s ease-out both}
+#reasoning .r-verdict{font-size:18px;font-weight:750;min-height:27px;margin:0}#reasoning .r-verdict[data-correct=true]{color:var(--green)}#reasoning .r-verdict[data-correct=false]{color:var(--red)}
+#reasoning .r-reward{font-size:14px;min-height:42px;margin:4px 0 0;line-height:1.5}
+#reasoning .r-sample-key{font-size:12px;color:var(--muted);margin:9px 0 16px}
+#reasoning .r-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:20px}
+#reasoning .r-metric{padding:12px 0;border-block:1px solid var(--line)}#reasoning .r-metric>span{font-size:14px;font-weight:650;display:block}
+#reasoning .r-metric strong{font-size:28px;font-weight:750;font-variant-numeric:tabular-nums;display:block;line-height:1.3;margin:4px 0}
+#reasoning .r-metric small{font-size:13px;color:var(--muted)}#reasoning .r-metric em{font-style:normal;font-size:12px;display:block;color:var(--muted);margin-top:3px}
+#reasoning .r-chart-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}#reasoning .r-chart-heading h3{font-size:16px}
+#reasoning .r-legend{display:flex;gap:14px;font-size:12px;color:var(--muted)}#reasoning .r-legend span::before{content:'';display:inline-block;vertical-align:middle;width:14px;border-top:3px solid var(--series);margin-right:6px}
+#reasoning #r-chart{width:100%;height:185px;overflow:visible;display:block;font:12px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--muted)}
+#reasoning #r-chart text{fill:var(--muted)}#reasoning .r-grid{stroke:var(--line);stroke-width:1}#reasoning .r-series{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+#reasoning .r-eval-note{color:var(--muted);font-size:12px;line-height:1.55;margin:4px 0 16px}
+#reasoning .r-notice{border-left:3px solid var(--blue);padding-left:14px;min-height:100px}#reasoning .r-notice h3{font-size:16px}#reasoning .r-notice p{font-size:15px;margin:4px 0 0}
+#reasoning .r-bottom{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:16px}#reasoning #r-status{font-size:12px;color:var(--muted);max-width:65%}#reasoning #r-status[data-error=true]{color:var(--red)}
+#reasoning .r-context{font-size:13px;color:var(--muted);margin:12px 0 0}
+#reasoning dialog{max-width:min(720px,94vw);max-height:85vh;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:28px}
+#reasoning dialog h2{font-size:23px;padding-right:25px;margin-bottom:18px}#reasoning dialog h3{margin:18px 0 8px}#reasoning dialog p{font-size:15px;line-height:1.65}#reasoning dialog::backdrop{background:#070d18bc}#reasoning .r-close{float:right;font-size:24px;padding:0 9px}
+#reasoning .r-formula{padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:7px;overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+@keyframes r-token-in{from{opacity:.2}to{opacity:1}}
+@media(max-width:850px){#reasoning .r-playback{align-items:start;flex-direction:column}#reasoning .r-intro{align-items:start;flex-direction:column;gap:12px}#reasoning .r-experiments{grid-template-columns:repeat(2,minmax(0,1fr))}#reasoning .r-intro{min-height:0}#reasoning .r-actions{width:100%}#reasoning #r-step{margin-left:auto}}
+@media(max-width:540px){#reasoning .r-panel{padding:14px}#reasoning .r-experiments button{font-size:13px;justify-content:start}#reasoning .r-question{align-items:start;flex-direction:column}#reasoning .r-question button{font-size:14px}#reasoning .r-responses{gap:10px;grid-template-columns:1fr}#reasoning .r-response{padding:12px 14px}#reasoning .r-output{height:58px;font-size:32px}#reasoning .r-reward{min-height:23px}#reasoning .r-metrics{gap:10px}#reasoning .r-metric>span{font-size:12px;min-height:36px}#reasoning .r-metric strong{font-size:23px}#reasoning .r-metric small{font-size:11px}#reasoning .r-chart-heading{align-items:start;flex-direction:column;gap:5px}#reasoning #r-chart{height:160px}#reasoning .r-bottom{align-items:start;flex-direction:column}#reasoning #r-status{max-width:100%}#reasoning #r-config-label{min-width:0;width:100%}#reasoning .r-intro>p{font-size:16px}}
+@media(prefers-reduced-motion:reduce){#reasoning .r-token{animation:none}#reasoning .r-response{transition:none}}
+
+/* Question, training change and evidence stay in the existing shared visualization. */
+#reasoning .r-narrative{flex:1;min-width:0}
+#reasoning #r-investigation{font-size:21px;line-height:1.35;font-weight:750;margin-bottom:8px;letter-spacing:-.015em}
+#reasoning #r-description{font-size:16px;line-height:1.6;margin:0}
+#reasoning #r-reward-equation{margin:10px 0 0;padding-left:10px;border-left:3px solid var(--blue);font-size:15px;font-weight:650}
+#reasoning #r-parameter-help{grid-column:1/-1;font-size:14px;line-height:1.5;font-weight:450;max-width:280px}
+#reasoning .r-example-source{font-size:13px;line-height:1.5;color:var(--blue);font-weight:650;margin:0 0 10px;min-height:2.9em}
+#reasoning .r-output .r-match{background:#42c99a30;color:var(--green);border-radius:2px}
+#reasoning .r-output .r-invalid{box-shadow:inset 0 -2px var(--red);color:var(--red)}
+#reasoning .r-intro{min-height:156px}
+@media(max-width:850px){#reasoning .r-intro{min-height:0}#reasoning #r-parameter-help{max-width:none}}
+@media(max-width:540px){#reasoning #r-investigation{font-size:20px}#reasoning .r-example-source{font-size:12px;min-height:4.5em}}
+
+#reasoning .r-output .r-match.r-invalid{color:var(--green)}
+
+/* Conditions precede playback; observations become the final answer in the same space. */
+#reasoning #r-description{font-size:19px;line-height:1.6;color:var(--ink)}
+#reasoning #r-reward-equation{font-size:18px;line-height:1.6}
+#reasoning .r-conditions{border-top:1px solid var(--line);padding:14px 0}
+#reasoning #r-training-reward{font-size:17px;font-weight:700;margin:0 0 7px}
+#reasoning #r-reward-rules{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:17px;line-height:1.6;margin:8px 0}
+#reasoning #r-reward-rules>span{width:100%;font-size:16px}
+#reasoning #r-fixed-conditions{font-size:14px;color:var(--muted);margin:8px 0 0;line-height:1.6}
+#reasoning .r-implementation{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 12px}
+#reasoning .r-playback{align-items:center}
+#reasoning .r-playback>div:last-child{text-align:right}
+#reasoning #r-step{font-size:15px;display:block}
+#reasoning .r-step-note{display:block;color:var(--muted);font-size:12px;margin-top:5px}
+#reasoning .r-evaluation-count{font-size:13px;color:var(--muted);margin:12px 0 8px;line-height:1.5}
+#reasoning .r-actual-reward{font-weight:700;font-size:16px;color:var(--blue);margin:12px 0 4px;min-height:48px}
+#reasoning .r-conclusion{border-left-width:4px;background:var(--bg);padding:14px;border-radius:0 8px 8px 0}
+#reasoning .r-conclusion h3{font-size:20px;color:var(--blue)}
+#reasoning .r-conclusion p{font-size:17px;line-height:1.65}
+@media(max-width:850px){#reasoning .r-playback{align-items:start}#reasoning .r-playback>div:last-child{text-align:left}}
+@media(max-width:540px){#reasoning #r-description{font-size:18px}#reasoning .r-actions{flex-wrap:wrap}#reasoning .r-actions button{padding:8px 10px;font-size:14px}#reasoning #r-step{font-size:15px}#reasoning #r-training-reward,#reasoning #r-reward-rules{font-size:16px}#reasoning .r-actual-reward{font-size:15px}}
