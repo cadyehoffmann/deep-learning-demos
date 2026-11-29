@@ -21,7 +21,7 @@ with sync_playwright() as p:
  for step in range(1,5):
   page.locator('#next').click()
   if step<4:page.wait_for_function('!deepseek.playback.animating')
-  else:page.wait_for_function('deepseek.playback.progress>.61');page.locator('#pause').click()
+  else:page.wait_for_function('deepseek.playback.progress>.61');(page.locator('#play').click() if page.evaluate('deepseek.playback.playing') else page.evaluate('deepseek.playback.pause()'))
   state=page.evaluate('''()=>{const d=deepseek,box=d.camera.bounds(d.walkthroughStep),base=document.getElementById('flow-space').getBoundingClientRect(),bar=document.querySelector('.walk-toolbar').getBoundingClientRect();return {step:d.walkthroughStep,scale:d.camera.scale,top:base.top+box.top*d.camera.scale,bottom:base.top+box.bottom*d.camera.scale,toolbar:bar.bottom,fit:document.getElementById('flow-space').dataset.viewportFit}}''')
   check('Complete active panel fits, step '+str(step),state['top']>=state['toolbar']-1 and state['bottom']<=768-12)
   if step==2:check('Step 2 retains preceding sampling heading when space permits',page.locator('#sampling-heading').evaluate('(e)=>e.getBoundingClientRect().top>=document.querySelector(".walk-toolbar").getBoundingClientRect().bottom'))

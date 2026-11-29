@@ -38,7 +38,7 @@ with sync_playwright() as p:
  page.set_viewport_size({'width':1440,'height':1000});page.locator('#reset').click();page.locator('#reasoning').scroll_into_view_if_needed();page.wait_for_function('window.strategyLabs?.state.candidates&&!reasoningDemo.state.busy');page.locator('[data-experiment=B]').click();page.wait_for_function('!reasoningDemo.state.busy');chart=page.locator('#lab-secondary-chart')
  check('Requested training graph title and readable size',page.locator('#lab-secondary-title').inner_text()=='KL divergence over training' and chart.evaluate('(e)=>e.clientHeight===400'))
  def verify(step,selected):
-  check(f'Five curves and five labels at update {step}/{selected}',chart.locator('polyline').count()==5 and page.locator('#lab-secondary-legend span').all_text_contents()==['β = 0.00','β = 0.25','β = 0.50','β = 0.75','β = 1.00'])
+  check(f'Five curves and five labels at update {step}/{selected}',chart.locator('polyline').count()==5 and page.locator('#lab-secondary-legend>span').evaluate_all('(es)=>es.map(e=>e.getAttribute("aria-label"))')==['β = 0.00','β = 0.25','β = 0.50','β = 0.75','β = 1.00'])
   for name in runs:
    expected=[(f['step'],f['metrics']['kl']) for f in frames[name] if f['step']<=step]
    got=chart.locator('circle[data-series='+name+']').evaluate_all('(es)=>es.map(e=>[Number(e.dataset.step),Number(e.dataset.value)])')

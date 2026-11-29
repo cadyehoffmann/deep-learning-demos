@@ -20,12 +20,12 @@ with sync_playwright() as p:
   for name,threshold in [('out',.27),('pan',.48),('in',.82)]:
    page.wait_for_function('(p)=>deepseek.playback.progress*deepseek.playback.duration()/(deepseek.walkthroughStep===1?650:1750)>=p',arg=threshold)
    page.screenshot(path=f'/private/tmp/deepseek-camera-phase-{step}-{name}.png')
-  page.wait_for_function('deepseek.playback.progress*deepseek.playback.duration()>1850');page.locator('#pause').click()
+  page.wait_for_function('deepseek.playback.progress*deepseek.playback.duration()>1850');(page.locator('#play').click() if page.evaluate('deepseek.playback.playing') else page.evaluate('deepseek.playback.pause()'))
   frozen=page.evaluate('JSON.stringify({p:deepseek.playback.progress,y:scrollY,s:deepseek.camera.scale,o:deepseek.camera.offset,n:deepseek.training.history.length})');page.wait_for_timeout(150);check('Pause freezes every camera coordinate '+str(step),frozen==page.evaluate('JSON.stringify({p:deepseek.playback.progress,y:scrollY,s:deepseek.camera.scale,o:deepseek.camera.offset,n:deepseek.training.history.length})'))
   page.locator('#play').click()
   if step<4:
    # Pause before automatic advancement; manual and auto resume share the same clock.
-   page.wait_for_function('deepseek.playback.progress>.94');page.locator('#pause').click();page.evaluate('deepseek.playback.playing=false');page.locator('#play').click();page.wait_for_function('(s)=>deepseek.walkthroughStep>s',arg=step);page.locator('#pause').click();page.locator('#reset-round').click()
+   page.wait_for_function('deepseek.playback.progress>.94');(page.locator('#play').click() if page.evaluate('deepseek.playback.playing') else page.evaluate('deepseek.playback.pause()'));page.evaluate('deepseek.playback.playing=false');page.locator('#play').click();page.wait_for_function('(s)=>deepseek.walkthroughStep>s',arg=step);(page.locator('#play').click() if page.evaluate('deepseek.playback.playing') else page.evaluate('deepseek.playback.pause()'));page.locator('#reset-round').click()
    # Read-only reset/replay back to the next requested stage.
    for _ in range(step):page.locator('#next').click();page.wait_for_function('!deepseek.playback.animating')
   else:page.wait_for_function('deepseek.activity==="idle"')

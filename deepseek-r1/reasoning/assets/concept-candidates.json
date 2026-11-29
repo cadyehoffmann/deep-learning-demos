@@ -87,13 +87,13 @@
       },
       {
         "category": "1/1",
-        "prompt": "1+7+6=",
-        "answer": 14,
+        "prompt": "7+8+1=",
+        "answer": 16,
         "responses": [
           {
-            "prompt": "1+7+6=",
-            "completion": "14.",
-            "answer": 14,
+            "prompt": "7+8+1=",
+            "completion": "16.",
+            "answer": 16,
             "correct": true,
             "strategy": "direct",
             "tokens": 3,
@@ -101,30 +101,32 @@
             "step": 0,
             "beta": 0,
             "lambda_": 0,
-            "checkpointKL": 0.0,
+            "checkpointKL": 0,
             "evaluation": "base.eval.json",
-            "rowIndex": 545,
+            "rowIndex": 250,
             "evaluationSha256": "b8deb120205ecb130ed32fbe0e16647dcc46fc1e6b21138ac76fb8c1a95f4a58",
             "correctIntermediate": false
           },
           {
-            "prompt": "1+7+6=",
-            "completion": "8+6=14.",
-            "answer": 14,
+            "prompt": "7+8+1=",
+            "completion": "16+1=16.",
+            "answer": 16,
             "correct": true,
             "strategy": "scratchpad",
-            "tokens": 7,
-            "run": "base",
-            "step": 0,
+            "tokens": 8,
+            "run": "strict",
+            "step": 10,
             "beta": 0,
             "lambda_": 0,
-            "checkpointKL": 0.0,
-            "evaluation": "base.eval.json",
-            "rowIndex": 42,
-            "evaluationSha256": "b8deb120205ecb130ed32fbe0e16647dcc46fc1e6b21138ac76fb8c1a95f4a58",
-            "correctIntermediate": true
+            "checkpointKL": 0.08234358944254563,
+            "evaluation": "strict-10.eval.json",
+            "rowIndex": 250,
+            "evaluationSha256": "1a751f4d6ac9138f5074135b7ddd19e38477b7d4718fb867ec573066adf4db6d",
+            "correctIntermediate": false
           }
-        ]
+        ],
+        "approval": "approved",
+        "selectionPurpose": "Correct final answer despite incorrect intermediate arithmetic"
       },
       {
         "category": "1/1",
@@ -292,47 +294,6 @@
       },
       {
         "category": "0/1",
-        "prompt": "2+9+8=",
-        "answer": 19,
-        "responses": [
-          {
-            "prompt": "2+9+8=",
-            "completion": "20.",
-            "answer": 19,
-            "correct": false,
-            "strategy": "direct",
-            "tokens": 3,
-            "run": "base",
-            "step": 0,
-            "beta": 0,
-            "lambda_": 0,
-            "checkpointKL": 0.0,
-            "evaluation": "base.eval.json",
-            "rowIndex": 46,
-            "evaluationSha256": "b8deb120205ecb130ed32fbe0e16647dcc46fc1e6b21138ac76fb8c1a95f4a58",
-            "correctIntermediate": false
-          },
-          {
-            "prompt": "2+9+8=",
-            "completion": "11+8=19.",
-            "answer": 19,
-            "correct": true,
-            "strategy": "scratchpad",
-            "tokens": 8,
-            "run": "base",
-            "step": 0,
-            "beta": 0,
-            "lambda_": 0,
-            "checkpointKL": 0.0,
-            "evaluation": "base.eval.json",
-            "rowIndex": 674,
-            "evaluationSha256": "b8deb120205ecb130ed32fbe0e16647dcc46fc1e6b21138ac76fb8c1a95f4a58",
-            "correctIntermediate": true
-          }
-        ]
-      },
-      {
-        "category": "0/1",
         "prompt": "3+6+8=",
         "answer": 17,
         "responses": [
@@ -374,6 +335,49 @@
       },
       {
         "category": "0/1",
+        "prompt": "6+6+2=",
+        "answer": 14,
+        "responses": [
+          {
+            "prompt": "6+6+2=",
+            "completion": "10.",
+            "answer": 14,
+            "correct": false,
+            "strategy": "direct",
+            "tokens": 3,
+            "run": "base",
+            "step": 0,
+            "beta": 0,
+            "lambda_": 0,
+            "checkpointKL": 0,
+            "evaluation": "base.eval.json",
+            "rowIndex": 410,
+            "evaluationSha256": "b8deb120205ecb130ed32fbe0e16647dcc46fc1e6b21138ac76fb8c1a95f4a58",
+            "correctIntermediate": false
+          },
+          {
+            "prompt": "6+6+2=",
+            "completion": "10+2=14.",
+            "answer": 14,
+            "correct": true,
+            "strategy": "scratchpad",
+            "tokens": 8,
+            "run": "strict",
+            "step": 5,
+            "beta": 0,
+            "lambda_": 0,
+            "checkpointKL": 0.04991053832038642,
+            "evaluation": "strict-5.eval.json",
+            "rowIndex": 410,
+            "evaluationSha256": "b16f4a65ce63ec651c65df6adc5e6f70faa4371735d9c1a4b3d3d1229d452283",
+            "correctIntermediate": false
+          }
+        ],
+        "approval": "approved",
+        "selectionPurpose": "Correct final answer despite incorrect intermediate arithmetic"
+      },
+      {
+        "category": "0/1",
         "prompt": "5+9+4=",
         "answer": 18,
         "responses": [
@@ -408,47 +412,6 @@
             "checkpointKL": 0.0,
             "evaluation": "base.eval.json",
             "rowIndex": 52,
-            "evaluationSha256": "b8deb120205ecb130ed32fbe0e16647dcc46fc1e6b21138ac76fb8c1a95f4a58",
-            "correctIntermediate": true
-          }
-        ]
-      },
-      {
-        "category": "1/0",
-        "prompt": "7+8+1=",
-        "answer": 16,
-        "responses": [
-          {
-            "prompt": "7+8+1=",
-            "completion": "16.",
-            "answer": 16,
-            "correct": true,
-            "strategy": "direct",
-            "tokens": 3,
-            "run": "base",
-            "step": 0,
-            "beta": 0,
-            "lambda_": 0,
-            "checkpointKL": 0.0,
-            "evaluation": "base.eval.json",
-            "rowIndex": 250,
-            "evaluationSha256": "b8deb120205ecb130ed32fbe0e16647dcc46fc1e6b21138ac76fb8c1a95f4a58",
-            "correctIntermediate": false
-          },
-          {
-            "prompt": "7+8+1=",
-            "completion": "15+1=14.",
-            "answer": 16,
-            "correct": false,
-            "strategy": "scratchpad",
-            "tokens": 8,
-            "run": "base",
-            "step": 0,
-            "beta": 0,
-            "lambda_": 0,
-            "checkpointKL": 0.0,
-            "evaluation": "base.eval.json",
-            "rowIndex": 113,
             "evaluationSha256": "b8deb120205ecb130ed32fbe0e16647dcc46fc1e6b21138ac76fb8c1a95f4a58",
             "correctIntermediate": true
           }
@@ -658,6 +621,49 @@
             "correctIntermediate": true
           }
         ]
+      },
+      {
+        "category": "0/1",
+        "prompt": "9+8+4=",
+        "answer": 21,
+        "responses": [
+          {
+            "prompt": "9+8+4=",
+            "completion": "19.",
+            "answer": 21,
+            "correct": false,
+            "strategy": "direct",
+            "tokens": 3,
+            "run": "base",
+            "step": 0,
+            "beta": 0,
+            "lambda_": 0,
+            "checkpointKL": 0,
+            "evaluation": "base.eval.json",
+            "rowIndex": 136,
+            "evaluationSha256": "b8deb120205ecb130ed32fbe0e16647dcc46fc1e6b21138ac76fb8c1a95f4a58",
+            "correctIntermediate": false
+          },
+          {
+            "prompt": "9+8+4=",
+            "completion": "16+4=21.",
+            "answer": 21,
+            "correct": true,
+            "strategy": "scratchpad",
+            "tokens": 8,
+            "run": "strict",
+            "step": 15,
+            "beta": 0,
+            "lambda_": 0,
+            "checkpointKL": 0.1482464034826844,
+            "evaluation": "strict-15.eval.json",
+            "rowIndex": 136,
+            "evaluationSha256": "eb06c6657a8869dbe8c0af09ff9fe87576cad2f127fb461d1586fa16cfe780ff",
+            "correctIntermediate": false
+          }
+        ],
+        "approval": "approved",
+        "selectionPurpose": "Correct final answer despite incorrect intermediate arithmetic"
       },
       {
         "category": "0/0",

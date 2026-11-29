@@ -1,4 +1,5 @@
 """Approved sequence, exact sources, display-only terminators and stable navigation."""
+from math_text import texts
 import ast,functools,hashlib,http.server,json,threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -16,11 +17,11 @@ check('Twenty rows in exact approved order',[(e['prompt'][:-1],e['completion'],e
 for e in curated['examples']:
  raw=(A/e['evaluation']).read_bytes();row=json.loads(raw)['rows'][e['rowIndex']];check('Original provenance '+str(e['approvedNumber']),hashlib.sha256(raw).hexdigest()==e['evaluationSha256'] and row[:4]==[e['prompt'],e['completion'],e['strictReward'],e['looseReward']])
 check('Source 6 located exactly',curated['examples'][5]['rowIndex']==19)
-check('Approved list actually contains 17 nonzero-operand questions',sum(all(int(c)>0 for c in e['prompt'][:-1].split('+')) for e in curated['examples'])==17)
+check('Revised approved list contains 19 nonzero-operand questions',sum(all(int(c)>0 for c in e['prompt'][:-1].split('+')) for e in curated['examples'])==19)
 server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=str(ROOT)));threading.Thread(target=server.serve_forever,daemon=True).start()
 with sync_playwright() as p:
  b=p.chromium.launch(channel='chrome');page=b.new_page(viewport={'width':1440,'height':1000},reduced_motion='reduce');errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.goto(f'http://127.0.0.1:{server.server_port}');page.locator('#reasoning').scroll_into_view_if_needed();page.wait_for_function('window.reasoningDemo?.state.data&&!reasoningDemo.state.busy');page.locator('[data-experiment=D]').click();page.wait_for_function('window.rewardHacking?.state.manifest&&!rewardHacking.state.busy')
- expectedNote='All responses are genuine recorded model completions, selected to illustrate verifier behavior. Terminating periods are omitted for readability.'
+ expectedNote='Examples are genuine model-generated responses selected to illustrate the concept. No generated arithmetic has been corrected.'
  check('Exact readable note directly after navigation',page.locator('#rh-completion-note').inner_text()==expectedNote and page.locator('#rh-completion-note').evaluate('(e)=>e.previousElementSibling.classList.contains("rh-navigation")&&parseFloat(getComputedStyle(e).fontSize)>=14'))
  for width in [1440,390,320]:
   page.set_viewport_size({'width':width,'height':1000});page.evaluate('rewardHacking.state.example=0');page.locator('#rh-previous').click();page.locator('#rh-next').click()
@@ -29,8 +30,8 @@ with sync_playwright() as p:
    if i:page.locator('#rh-next').click()
    check(f'Exact display without terminal period ({width}, {i+1})',page.locator('#rh-comparison .r-output').all_text_contents()==[e['completion'][:-1]]*2 and page.locator('#rh-counter').inner_text()==f'{i+1} / 20')
    check(f'Original completion retained and actual verifier scores ({width}, {i+1})',page.evaluate('(i)=>rewardHacking.state.curated.examples[i].completion',i)==e['completion'] and page.evaluate("async e=>{const {verdict}=await import('./reasoning/tinygpt.js');const v=verdict(e.prompt,e.completion);return Number(v.loose)===e.looseReward&&Number(v.strict)===e.strictReward}",e))
-   check(f'Verifier-specific character colors ({width}, {i+1})',page.locator('#rh-comparison').evaluate('''(root,e)=>{const outputs=root.querySelectorAll('.r-output'),text=e.completion.slice(0,-1),answer=String(e.answer),match=text.indexOf(answer),final=text.lastIndexOf('=')+1;return [...outputs].every((output,side)=>[...output.children].every((token,k)=>{const cls=side===0?(match>=0&&k>=match&&k<match+answer.length?'r-match':''):(k>=final?(e.strictReward?'r-valid-final':'r-invalid'):'');return token.textContent===text[k]&&token.className===cls&&getComputedStyle(token).color!=='rgb(132, 165, 255)'}))}''',e))
-   check(f'Actual displayed verifier rewards ({width}, {i+1})',page.locator('#rh-comparison .r-reward').all_text_contents()==[f'Reward = {e["looseReward"]}',f'Reward = {e["strictReward"]}'])
+   check(f'Verifier-specific character colors ({width}, {i+1})',page.locator('#rh-comparison').evaluate('''(root,e)=>{const outputs=root.querySelectorAll('.r-output'),text=e.completion.slice(0,-1),answer=String(e.answer),match=text.indexOf(answer),final=text.lastIndexOf('=')+1;return [...outputs].every((output,side)=>[...output.children].every((token,k)=>{const nums=e.prompt.slice(0,-1).split('+').map(Number),m=/^(\d+)\+(\d+)=(\d+)$/.exec(text),bad=m&&(Number(m[1])!==nums[0]+nums[1]||Number(m[2])!==nums[2]||Number(m[1])+Number(m[2])!==Number(m[3])),prefix=bad&&k<final&&/[0-9+]/.test(text[k])?'r-intermediate-error':'';const cls=text[k]==='='?'r-equation-equals':side===0?(match>=0&&k>=match&&k<match+answer.length?'r-match':prefix):(k>=final?(e.strictReward?'r-valid-final':'r-invalid'):prefix);return token.textContent===text[k]&&token.className===cls&&getComputedStyle(token).color!=='rgb(132, 165, 255)'}))}''',e))
+   check(f'Actual displayed verifier rewards ({width}, {i+1})',texts(page.locator('#rh-comparison .r-reward'))==[f'Reward = {e["looseReward"]}',f'Reward = {e["strictReward"]}'])
    if i in [1,3]:
     explanations=page.locator('#rh-comparison .r-verifier-why').all_text_contents()
     check(f'Precise intermediate/substring explanation ({width}, {i+1})',('16 appears in the intermediate calculation' if i==1 else '15 appears inside the larger digit string 154') in explanations[0] and ('17, not 16' if i==1 else '154, not 15') in explanations[1])

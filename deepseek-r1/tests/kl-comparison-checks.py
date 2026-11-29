@@ -28,7 +28,7 @@ with sync_playwright() as p:
   points=chart.locator('circle[data-series='+run+']').evaluate_all('(es)=>es.map(e=>[Number(e.dataset.step),Number(e.dataset.value)])')
   check('Source-exact KL checkpoints '+run,points==[[f['step'],f['metrics']['kl']] for f in allframes[run]])
   colors[run]=chart.locator('polyline[data-series='+run+']').get_attribute('stroke')
-  point=chart.locator('circle[data-series='+run+'][data-step="200"]');point.focus();tip=page.locator('#kl-playback-tooltip');check('Measured tooltip '+run,tip.is_visible() and f'β = {meta["runs"][run]["beta"]:.2f}' in tip.inner_text() and f'{allframes[run][-1]["metrics"]["kl"]:.6f}' in tip.inner_text());page.keyboard.press('Escape')
+  point=chart.locator('circle[data-series='+run+'][data-step="200"]');point.focus();tip=page.locator('#kl-playback-tooltip');check('Measured tooltip '+run,tip.is_visible() and tip.locator('span.inline-math').get_attribute('aria-label')==f'β = {meta["runs"][run]["beta"]:.2f}' and f'{allframes[run][-1]["metrics"]["kl"]:.6f}' in tip.inner_text());page.keyboard.press('Escape')
  check('Coefficient palette unchanged',list(colors.values())==['#BAE6FD','#38BDF8','#5271FF','#A78BFA','#D946EF'])
  check('Selected coefficient remains highlighted',chart.locator('polyline[data-series=beta050]').evaluate('(e)=>Number(e.style.strokeWidth)')==4.5)
  check('Selected accuracy uses measured checkpoints',page.locator('#lab-accuracy-chart circle').evaluate_all('(es)=>es.map(e=>[Number(e.dataset.step),Number(e.dataset.value)])')==[[f['step'],f['metrics']['accuracy']] for f in allframes['beta050']])

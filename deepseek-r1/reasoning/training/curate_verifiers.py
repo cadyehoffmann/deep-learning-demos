@@ -9,13 +9,13 @@ A=pathlib.Path(__file__).resolve().parents[1]/'assets'
 APPROVED=[
  ('5+3+4','8+4=12.',12,1,1,'loose-200.eval.json',1),
  ('7+8+1','16+1=17.',16,1,0,'loose-25.eval.json',113),
- ('9+3+0','12+0=2.',12,1,0,'base.eval.json',300),
+ ('8+8+8','26+8=24.',24,1,1,'loose-5.eval.json',456),
  ('7+5+3','12+3=154.',15,1,0,'strict-25.eval.json',524),
  ('3+2+1','6+1=7.',6,1,0,'loose-25.eval.json',206),
  ('3+8+2','11+2=12.',13,0,0,'loose-200.eval.json',None),
  ('9+3+5','17+5=22.',17,1,0,'loose-200.eval.json',284),
  ('1+6+2','9+2=11.',9,1,0,'loose-25.eval.json',202),
- ('5+9+0','14+0=12.',14,1,0,'base.eval.json',602),
+ ('4+1+5','7+5=10.',10,1,1,'loose-10.eval.json',346),
  ('6+6+2','14+2=16.',14,1,0,'loose-25.eval.json',410),
  ('3+6+1','10+1=11.',10,1,0,'loose-200.eval.json',198),
  ('9+6+2','15+2=17.',17,1,1,'loose-200.eval.json',2),
@@ -41,11 +41,11 @@ def main():
   assert (row[3],row[2])==(loose,strict),(number,'recorded score mismatch')
   assert re.fullmatch(r'\d+\+\d+=\d+\.',completion),(number,'unexpected response structure')
   run='base' if file=='base.eval.json' else file.split('-')[0];step=0 if run=='base' else int(file.split('-')[1].split('.')[0]);category='loose-only' if loose and not strict else 'both-accept' if strict else 'both-reject'
-  examples.append(dict(approvedNumber=number,category=category,prompt=prompt,completion=row[1],answer=answer,looseReward=loose,strictReward=strict,run=run,step=step,evaluation=file,rowIndex=index,evaluationSha256=hashlib.sha256(raw).hexdigest(),nonzeroOperands=all(int(x)>0 for x in question.split('+'))))
+  examples.append(dict(approvedNumber=number,category=category,prompt=prompt,completion=row[1],answer=answer,looseReward=loose,strictReward=strict,run=run,step=step,evaluation=file,rowIndex=index,evaluationSha256=hashlib.sha256(raw).hexdigest(),tokens=row[5],nonzeroOperands=all(int(x)>0 for x in question.split('+'))))
  distribution={kind:sum(e['category']==kind for e in examples) for kind in ['loose-only','both-accept','both-reject']}
- assert distribution=={'loose-only':17,'both-accept':2,'both-reject':1}
+ assert distribution=={'loose-only':15,'both-accept':4,'both-reject':1}
  nonzero=sum(e['nonzeroOperands'] for e in examples)
- assert nonzero==17  # The exact approved list contains three zero-operand questions.
- report=dict(description='Exact user-approved sequence of twenty genuine recorded completions; selected to illustrate verifier behavior, not estimate frequency.',examples=examples,distribution=distribution,nonzeroOperandQuestions=nonzero,requestedNonzeroOperandQuestions=16,sourceIndexAdjustments=adjustments)
+ assert nonzero==19  # The revised approved list retains one zero-operand question.
+ report=dict(description='Exact user-approved sequence of twenty genuine recorded completions; selected to illustrate verifier behavior, not estimate frequency.',examples=examples,distribution=distribution,nonzeroOperandQuestions=nonzero,requestedNonzeroOperandQuestions=19,sourceIndexAdjustments=adjustments)
  (A/'verifier-examples.json').write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
 if __name__=='__main__':main()

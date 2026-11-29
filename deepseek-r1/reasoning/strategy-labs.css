@@ -93,15 +93,16 @@
 #strategy-labs #lab-secondary-legend [data-selected="true"]{font-weight:800;color:var(--ink)}
 #strategy-labs #lab-secondary-legend [data-selected="true"]::before{border-top-width:4px}
 @media(max-width:640px){#strategy-labs[data-lab="B"] #lab-secondary-chart{height:340px}}
-#strategy-labs #lab-evaluation-interval{display:flex;flex-wrap:wrap;align-items:center;gap:0;margin:12px 0 16px}
-#strategy-labs #lab-evaluation-interval>span{font-size:14px;font-weight:650;margin-right:12px}
-#strategy-labs #lab-evaluation-interval button{font-size:14px;padding:7px 11px;border-radius:0;margin-left:-1px}
-#strategy-labs #lab-evaluation-interval button:first-of-type{border-radius:6px 0 0 6px;margin-left:0}
-#strategy-labs #lab-evaluation-interval button:last-of-type{border-radius:0 6px 6px 0}
-#strategy-labs #lab-evaluation-interval [aria-pressed=true]{background:var(--blue);color:var(--accent-ink);border-color:var(--blue);position:relative;z-index:1}
-@media(max-width:540px){#strategy-labs #lab-evaluation-interval>span{width:100%;margin:0 0 8px}#strategy-labs #lab-evaluation-interval button{font-size:13px;padding:7px 9px}}
-@media(max-width:540px){
- #strategy-labs #lab-evaluation-interval{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
- #strategy-labs #lab-evaluation-interval>span{grid-column:1/-1}
- #strategy-labs #lab-evaluation-interval button{min-width:0;padding:7px 5px;line-height:1.3}
-}
+/* Coefficient context stays beside each title in both comparison tabs. */
+#strategy-labs .lab-graph-title{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:1;min-width:0}
+#strategy-labs .lab-graph-coefficient{font-size:20px;color:var(--blue);white-space:nowrap;min-width:100px;text-align:right}
+#strategy-labs .lab-compare-control{display:flex;flex-direction:row;align-items:center;font-weight:500;gap:9px;width:max-content;max-width:100%;font-size:15px;margin:8px 0 10px;cursor:pointer}
+#strategy-labs .lab-compare-control input{accent-color:var(--blue);width:17px;height:17px;margin:0}
+#strategy-labs[data-lab="C"] #lab-secondary-chart{height:400px}
+#strategy-labs #lab-secondary-legend [data-selected="false"]::before{border-top-style:dashed}
+@media(max-width:640px){#strategy-labs .lab-graph-title{width:100%}#strategy-labs .lab-graph-coefficient{font-size:18px;min-width:85px}#strategy-labs[data-lab="C"] #lab-secondary-chart{height:340px}}
+#strategy-labs .r-chart-heading{flex-wrap:wrap}
+#strategy-labs .lab-graph-title{flex:1 1 300px}
+#strategy-labs .r-legend{min-width:0}
+#strategy-labs .r-legend>span.inline-math{display:inline-flex;align-items:center}
+@media(max-width:760px){#strategy-labs .lab-graph-title{flex:0 0 auto;width:100%}}

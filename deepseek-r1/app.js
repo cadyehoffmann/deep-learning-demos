@@ -1,96 +1,102 @@
+import {renderGroupInterpretation} from './group-interpretation.js';
+import {policyRows,renderSampleHistory} from './policy-visualization.js';
+import {createPolicyUpdate} from './policy-update.js';
+import {createGroupComparison} from './group-comparison.js';
 import {WalkthroughCamera} from './walkthrough-camera.js';
 import {Training} from './training.js';
 import {CANDIDATES,verify,statistics,metrics,INITIAL} from './model.js';
 import {Playback} from './playback.js';
-import {typeset,typesetStatic,mathStatus} from './math.js';
+import {renderMath,mathStatus,mathify,mathText,inlineMath} from './math.js';
 const $=id=>document.getElementById(id),fmt=n=>Number(n).toFixed(3),pct=n=>(100*n).toFixed(1)+'%',signed=(n,d=2)=>(n>=0?'+':'−')+Math.abs(n).toFixed(d);
 const narrowMath=matchMedia('(max-width: 480px)'),reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const themeRgb=name=>getComputedStyle(document.documentElement).getPropertyValue(name).trim().replace('#','').match(/.{2}/g).map(v=>parseInt(v,16));
 const outlinePalette={neutral:themeRgb('--neutral-outline'),positive:themeRgb('--green'),negative:themeRgb('--red')};
 export const training=new Training();
 const initialMetrics=metrics(INITIAL,training.reference),LEARNING_RATE=.3;
-$('learning-rate-value').textContent='η = '+LEARNING_RATE;
+mathText($('learning-rate-value'),'η = '+LEARNING_RATE);
+for(const element of [document.querySelector('.training-panel .question h3'),$('question-node').querySelector('strong')])inlineMath(element,'3+8+6=?','3 + 8 + 6 = ?');
 let selected=0,progress=1,activity='idle',batchHandle=0,generation=0;
 let responseRound=null,poolRound=null;
-const CAMERA_MS=1750,ENTRY_MS=650; // 500 ms out, 600 ms pan, 650 ms in.
+const CAMERA_MS=1750,UPDATE_MS=18000; // 500 ms out, 600 ms pan, 650 ms in.
 const camera=new WalkthroughCamera({flow:$('flow-space'),toolbar:document.querySelector('#round-view .walk-toolbar'),round:$('round-view'),enabled:()=>activity==='watch',reduced:reducedMotion});
-const mathReady=new WeakMap();
+const toolbar=document.querySelector('.walk-toolbar'),toolbarSlot=document.createElement('div');toolbarSlot.id='walk-toolbar-slot';toolbar.before(toolbarSlot);toolbarSlot.append(toolbar);
+new ResizeObserver(()=>{const height=toolbar.getBoundingClientRect().height;$('round-view').style.setProperty('--walk-toolbar-height',height+'px');if(toolbar.classList.contains('returning-toolbar'))toolbarSlot.style.height=height+'px';camera.invalidate();}).observe(toolbar);
 const phase=(p,start=0,end=1)=>{const t=Math.max(0,Math.min(1,(p-start)/(end-start)));return t*t*(3-2*t);};
 function reveal(element,shown){element.classList.toggle('stage-pending',!shown);element.setAttribute('aria-hidden',String(!shown));element.inert=!shown;}
-// Both equation slots live in the existing calculation node throughout a round.
-$('equation').innerHTML='<div id="statistics-equation" class="statistics-equation"></div><div id="advantage-equation" class="advantage-equation"></div>';
-function prepareMath(id,latex){const element=$(id),key=latex+'|'+Boolean(window.MathJax?.typesetPromise);if(element.dataset.mathKey===key)return;element.dataset.mathKey=key;mathReady.delete(element);typeset(element,latex).then(()=>{if(element.dataset.mathKey!==key)return;mathReady.set(element,{stage:stage(),progress:computationProgress(progress)});camera.invalidate();requestAnimationFrame(drawConnections);});}
-function mathOpacity(id,p,start,end){const ready=mathReady.get($(id));if(!ready)return 0;const begin=ready.stage===stage()?Math.max(start,Math.min(.8,ready.progress)):start;return phase(p,begin,Math.max(end,begin+.18));}
+// The complete comparison stays anchored inside the existing calculation node.
+const groupComparison=createGroupComparison({onGeometry:()=>{camera.invalidate();requestAnimationFrame(drawConnections);},onExplore:()=>playback.pause(),onLayoutChange:(button,expanded)=>{drawConnections(false);camera.reflowComparison(button,expanded);drawConnections();},interpret:renderGroupInterpretation});
 const stage=()=>training.cursor.stage;
-const walkthroughStep=()=>stage()===0?0:stage()<=2?stage():stage()<=4?3:4;
-function cameraDuration(s=stage()){return s===1?ENTRY_MS:s===2&&camera.stationary?0:CAMERA_MS;}
+const walkthroughStep=()=>stage()===0?0:stage()<=2?stage():stage()<=4?3:stage()===5?4:5;
+function cameraDuration(s=stage()){return s===0||s===6||s<=2&&camera.stationary?0:CAMERA_MS;}
 function computationProgress(p,s=stage()){
- if(s===0)return p;const duration=playback.durations[s],cameraTime=cameraDuration(s);return Math.max(0,Math.min(1,(p*duration-cameraTime)/(duration-cameraTime)));
+ if(s===0)return p;const duration=playback.duration(),cameraTime=cameraDuration(s);if(duration<=cameraTime)return p;return Math.max(0,Math.min(1,(p*duration-cameraTime)/(duration-cameraTime)));
 }
 function advanceWalkthrough(){
- if(activity!=='watch'||walkthroughStep()===4)return;
- const next=walkthroughStep()+1,target=[0,1,2,4,5][next];
+ if(activity!=='watch'||walkthroughStep()===5)return;
+ playback.durationOverride=null;
+ const next=walkthroughStep()+1,target=[0,1,2,4,5,6][next];
  while(stage()<target)training.next();
- camera.begin(walkthroughStep(),training.current);playback.durations[2]=2300+(camera.stationary?0:CAMERA_MS);renderRound();
+ if(next===5){camera.returnPlan=null;camera.invalidate();}else{if(next===4){policyUpdate.begin();playback.durations[5]=UPDATE_MS;}camera.begin(walkthroughStep(),training.current);}playback.durations[2]=2300+(camera.stationary?0:CAMERA_MS);renderRound();
 }
-const playback=new Playback({advance:advanceWalkthrough,frame:animate,changed:playbackChanged,stage,mode:()=>'round',lastStage:5,durations:[900,3050,4050,2500,6750,7750,1300]});
+const playback=new Playback({advance:advanceWalkthrough,frame:animate,changed:playbackChanged,stage,mode:()=>'round',lastStage:6,holdStages:[5],durations:[900,3050,4050,2500,13750,UPDATE_MS,3000]});
 window.deepseek={training,playback,mathStatus,camera,get activity(){return activity;},get walkthroughStep(){return walkthroughStep();}};
-$('policy-bars').innerHTML=CANDIDATES.map((c,j)=>`<div class="candidate"><div class="answer"><span>${j<2?'Direct':'Scratchpad'} — ${j%2===0?'correct':'incorrect'}</span></div><div class="track"><div class="fill" id="fill-${j}"><img class="policy-whale" src="assets/deepseek-whale.svg" alt="" aria-hidden="true" width="24" height="21" draggable="false"></div><i class="marker" style="left:${pct(initialMetrics.p[j])}" title="Starting probability: ${pct(initialMetrics.p[j])}"></i></div><div class="probability-summary"><strong class="probability" id="prob-${j}"></strong><span class="initial-probability">Initially ${pct(initialMetrics.p[j])}</span><span class="probability-change" id="change-${j}"></span></div><div class="sample-strip"><div class="sample-indicators" aria-label="Sampled responses"></div><span class="sample-count"></span><small class="sample-scale"></small><span class="sample-new-count"></span></div></div>`).join('');
+$('policy-bars').innerHTML=policyRows();
 function changeText(delta){return (Math.abs(delta)<.05?'±0.0':(delta>0?'↑ +':'↓ −')+Math.abs(delta).toFixed(1))+' percentage points';}
-// Keep the actual probability result in the existing update node.
-const updateValues=document.createElement('p');updateValues.id='update-values';
-$('update-description').after(updateValues);
-function groupInsight(r,stats){
- if(stats.std<1e-12)return `All ${r.rewards.length} rewards are ${r.rewards[0]}. Every advantage is zero: no relative learning signal. KL can still influence the update.`;
- const low=Math.min(...r.rewards),high=Math.max(...r.rewards),aLow=stats.advantages[r.rewards.indexOf(low)],aHigh=stats.advantages[r.rewards.indexOf(high)];
- const lowCount=r.rewards.filter(v=>v===low).length,highCount=r.rewards.filter(v=>v===high).length;
- const binary=low===0&&high===1;
- const counts=binary?`${highCount} correct and ${lowCount} incorrect`:`${highCount} highest and ${lowCount} lowest rewards`;
- const lowGap=(stats.mean-low).toFixed(2),highGap=(high-stats.mean).toFixed(2);
- const contrast=Math.abs(aLow)>Math.abs(aHigh)+1e-9?`The larger downward gap gives ${binary?'each incorrect response':'the lower reward'} a stronger negative advantage (${signed(aLow)} versus ${signed(aHigh)}).`:Math.abs(aHigh)>Math.abs(aLow)+1e-9?`The larger upward gap gives ${binary?'each correct response':'the higher reward'} a stronger positive advantage (${signed(aHigh)} versus ${signed(aLow)}).`:`Equal gaps give equally sized advantages (${signed(aLow)} and ${signed(aHigh)}).`;
- return `${counts}: the ${binary?'incorrect':'lower'} reward is ${lowGap} below average; the ${binary?'correct':'higher'} reward is ${highGap} above. ${contrast}`;
-}
+const policyUpdate=createPolicyUpdate({onGeometry:()=>{camera.invalidate();requestAnimationFrame(drawConnections);},changeText});
 function configure(){
  training.configure({group:Number($('group').value),rate:LEARNING_RATE,beta:Number($('beta').value),example:'sample'});
  for(const id of ['group','beta'])$(id+'-value').textContent=$(id).value;
 }
+function syncToolbar(){
+ const height=toolbar.getBoundingClientRect().height,relative=$('relative').getBoundingClientRect(),question=document.querySelector('.training-panel .question').getBoundingClientRect();
+ const returning=!$('round-view').hidden&&walkthroughStep()===5&&relative.bottom>height&&question.top<=height+64&&(activity==='watch'||$('reasoning').getBoundingClientRect().top>=innerHeight);
+ if(returning&&!toolbar.classList.contains('returning-toolbar'))toolbarSlot.style.height=height+'px';
+ toolbar.classList.toggle('returning-toolbar',returning);toolbarSlot.classList.toggle('returning-slot',returning);if(!returning)toolbarSlot.style.height='auto';
+}
+window.addEventListener('scroll',()=>{syncToolbar();camera.clip();},{passive:true});
+// Walk up from the walkthrough and suspend every following layout sibling.
+// Preserve prior visibility/inert state so finishing or exiting restores the article.
+const suspendedContent=new Map();
+function isolateWalkthrough(active){
+ if(active&&!suspendedContent.size){
+  for(let node=$('round-view');node&&node!==document.body;node=node.parentElement){
+   for(let tail=node.nextElementSibling;tail;tail=tail.nextElementSibling){
+    if(['SCRIPT','LINK','STYLE'].includes(tail.tagName))continue;
+    suspendedContent.set(tail,{hidden:tail.hidden,inert:tail.inert});tail.hidden=true;tail.inert=true;
+   }
+  }
+  camera.invalidate();
+ }else if(!active&&suspendedContent.size){
+  for(const [element,state] of suspendedContent){element.hidden=state.hidden;element.inert=state.inert;}
+  suspendedContent.clear();camera.invalidate();
+ }
+}
 function controls(){
- const busy=activity!=='idle',open=!$('round-view').hidden,done=walkthroughStep()===4&&progress===1&&!playback.animating;
+ const busy=activity!=='idle',open=!$('round-view').hidden,done=activity==='idle'&&walkthroughStep()===5&&progress===1&&!playback.animating;
  $('relative').classList.toggle('walkthrough-open',open);
+ // Supporting article content belongs outside the active walkthrough, including pauses.
+ isolateWalkthrough(open&&activity==='watch');
+ syncToolbar();
  for(const id of ['watch','train','group','beta'])$(id).disabled=busy;
- $('math-details').disabled=activity==='batch';
+ $('math-details').disabled=busy;
  $('round-controls').hidden=false;reveal($('round-controls'),open);
- $('play').disabled=!open||activity==='batch'||playback.playing||done;
- $('pause').disabled=!open||!playback.animating;
- $('next').disabled=!open||activity==='batch'||walkthroughStep()===4;
+ $('play').disabled=!open||activity==='batch';
+ $('play').textContent=done?'Replay round':playback.playing?'Pause':playback.progress<1&&!playback.animating?'Resume playback':'▶ Play automatically';
+ $('play').setAttribute('aria-pressed',String(playback.playing));
+ $('previous').disabled=!open||activity==='batch'||walkthroughStep()<=1||playback.playing||playback.animating;
+ $('next').disabled=!open||activity==='batch'||playback.playing||playback.animating||done;
+ $('next').textContent=walkthroughStep()===0?'Start step-by-step →':walkthroughStep()===5?'Finish round →':walkthroughStep()===4&&playback.progress<1?'Finish policy update →':'Next step →';
+ $('playback-or').style.visibility=walkthroughStep()===0?'visible':'hidden';
+ $('playback-or').setAttribute('aria-hidden',String(walkthroughStep()!==0));
  $('reset-round').disabled=!open||activity==='batch';
  $('watch').setAttribute('aria-expanded',String(open));
- $('walk-step').textContent=`Step ${walkthroughStep()}/4`;
+ $('walk-step').textContent=walkthroughStep()===0?'Ready · 5 steps':`Step ${walkthroughStep()}/5`;
  $('walk-stages').querySelectorAll('li').forEach(e=>{const active=Number(e.dataset.walkStage)===walkthroughStep();e.classList.toggle('active',active);if(active)e.setAttribute('aria-current','step');else e.removeAttribute('aria-current');});
 }
 // Derive counts from unique sampled round records, never playback events or probabilities.
 function renderSampleIndicators(r,shown){
- const highlight=activity==='watch'&&shown,totals=[0,0,0,0];
- for(const round of training.rounds)if(round.committed)for(const category of round.outcomes)totals[category]++;
- const fresh=Array.from({length:4},(_,j)=>highlight?r.outcomes.flatMap((k,i)=>k===j?[i]:[]):[]);
- const historical=totals.map((n,j)=>n-(highlight&&r.committed?fresh[j].length:0));
- const scale=Math.max(1,Math.ceil(Math.max(...historical)/24));
- document.querySelectorAll('#policy-bars .candidate').forEach((row,category)=>{
-  const strip=row.querySelector('.sample-strip'),list=row.querySelector('.sample-indicators'),indices=fresh[category];
-  strip.hidden=false;strip.style.visibility=totals.some(Boolean)||highlight?'visible':'hidden';strip.setAttribute('aria-hidden',String(!(totals.some(Boolean)||highlight)));
-  row.dataset.sampleTotal=totals[category];row.dataset.newSamples=indices.length;
-  const key=[historical[category],scale,highlight?r.number:0,indices.join(',')].join(':');
-  if(list.dataset.group!==key){
-   list.dataset.group=key;
-   const old=document.createElement('span');old.className='sample-history';old.dataset.samples=historical[category];old.dataset.scale=scale;old.dataset.correctness=category%2===0?'correct':'incorrect';old.style.width=(historical[category]/scale*10)+'px';old.title=`${historical[category]} historical samples. Shared scale: one full mark = ${scale} sample${scale===1?'':'s'}; partial marks preserve proportions.`;
-   const current=indices.map(i=>{const e=document.createElement('span');e.className='sample-indicator current-sample';e.dataset.sampleId=i+1;e.dataset.samples=1;e.dataset.correctness=category%2===0?'correct':'incorrect';e.setAttribute('aria-hidden','true');return e;});
-   list.replaceChildren(...current,...(historical[category]?[old]:[]));
-  }
-  row.querySelector('.sample-count').textContent=totals.some(Boolean)||highlight?`${totals[category].toLocaleString()} total`:'';
-  row.querySelector('.sample-new-count').textContent=highlight?`+${indices.length} this round`:'';
-  row.querySelector('.sample-scale').textContent='';
-  strip.setAttribute('aria-label',`${totals[category]} cumulative completed-round samples${highlight?`, ${indices.length} samples in this round`:''}`);
- });
+ const highlight=shown&&(activity==='watch'||activity==='idle'&&stage()>=5&&!$('round-view').hidden);
+ for(const id of ['policy-bars','update-policy-bars'])renderSampleHistory($(id),training.rounds,r,highlight);
 }
 
 function displayPolicy(target,before=target,blend=1){
@@ -107,11 +113,9 @@ function displayPolicy(target,before=target,blend=1){
  $('kl-value').textContent=fmt(target.kl);
 }
 function playbackChanged(){
- $('play').textContent='Play';
- $('play').setAttribute('aria-pressed',String(playback.playing));
- if(activity==='watch'&&stage()===5&&playback.progress===1&&!playback.animating){
-  activity='idle';renderSampleIndicators(training.current,false);displayPolicy(metrics(training.logits,training.reference));
-  $('training-status').textContent='Round complete. Its update is stored once. Reset round replays this group without retraining; Watch 1 round starts a fresh group.';
+ if(activity==='watch'&&stage()===6&&playback.progress===1&&!playback.animating){
+  activity='idle';renderSampleIndicators(training.current,true);displayPolicy(metrics(training.logits,training.reference));
+  $('training-status').textContent='Round complete. The next group will be sampled from these updated probabilities. Its update is stored once. Reset round replays this group without retraining; Watch 1 round starts a fresh group.';
  }
  controls();
 }
@@ -156,13 +160,12 @@ function reserveGeometry(){
 function renderRound(p=0){
  const r=training.current,s=stage(),stats=r.stats||statistics(r.rewards.length?r.rewards:[0]);
  $('flow-space').dataset.stage=s;controls();renderSampleIndicators(r,s>=1);$('round-label').textContent=`Inside round ${r.number}`;
- for(const id of ['group-node','verifier','comparison-node','update-node'])$(id).hidden=false;
- reveal($('group-node'),s>=0);reveal($('verifier'),s>=2);reveal($('comparison-node'),s>=3);reveal($('update-node'),s>=5);
+ for(const id of ['group-node','verifier'])$(id).hidden=false;
+ $('comparison-node').hidden=s<4;$('update-node').hidden=s<5;
+ reveal($('group-node'),s>=0);reveal($('verifier'),s>=2);reveal($('comparison-node'),s>=4);reveal($('update-node'),s>=5);
  $('comparison-title').textContent='Group comparison';
- $('feedback').textContent='The next group is sampled from these updated probabilities.';
- $('update-description').textContent=stats.std<1e-12?'All advantages are zero: no relative learning signal.\nKL can still influence the update.':'↑ Positive advantages encourage responses.\n↓ Negative advantages discourage responses.';
- if(s>=5&&r.committed){const j=r.outcomes[Math.min(selected,r.outcomes.length-1)],delta=100*(r.afterMetrics.p[j]-r.beforeMetrics.p[j]);$('update-values').textContent=`Response ${Math.min(selected,r.outcomes.length-1)+1}: ${pct(r.beforeMetrics.p[j])} → ${pct(r.afterMetrics.p[j])} (${changeText(delta)} this round).`;}else $('update-values').textContent='';
- renderResponses(r,s,stats);layoutSamples();renderCalculation(r,s,stats);reserveGeometry();drawConnections(false);animate(p);requestAnimationFrame(drawConnections);
+ policyUpdate.prepare(r);
+ renderResponses(r,s,stats);mathify($('responses'));layoutSamples();renderCalculation(r,s,stats);reserveGeometry();drawConnections(false);animate(p);requestAnimationFrame(drawConnections);
 }
 function watchRound(){
  if(activity!=='idle')return;
@@ -170,7 +173,7 @@ function watchRound(){
  // A completed group is never optimized again. Advance to a fresh unsampled round.
  while(training.current.committed)training.next();
  configure();activity='watch';selected=0;$('round-view').hidden=false;
- $('training-status').textContent='Ready: Play runs four stages; Step reveals one stage at a time.';
+ $('training-status').textContent='Choose automatic playback or start step-by-step. Both follow the same five stages.';
  renderRound(1);playback.show(false);controls();
  drawConnections();camera.enter();
 }
@@ -205,20 +208,39 @@ function reset(){
  $('notice').textContent='Correct direct answers and correct scratchpad answers earn the same reward. Learning changes their chances, without prescribing a reasoning strategy.';
 }
 $('watch').addEventListener('click',watchRound);$('train').addEventListener('click',trainBatch);$('reset').addEventListener('click',reset);
-$('play').addEventListener('click',()=>{if(activity==='watch'&&!playback.playing)playback.play();});
-$('pause').addEventListener('click',()=>playback.pause());
-$('reset-round').addEventListener('click',()=>{
+$('play').addEventListener('click',()=>{
+ if($('round-view').hidden||activity==='batch')return;
+ if(playback.playing){playback.pause();return;}
+ if(activity==='idle'&&walkthroughStep()===5)resetRound();
+ if(activity==='watch'){camera.guide();if(walkthroughStep()===0)camera.focus();playback.play();}
+});
+function resetRound(){
  if($('round-view').hidden||activity==='batch')return;
  playback.pause();camera.reset();training.cursor.stage=0;activity='watch';selected=0;progress=1;renderRound(1);playback.show(false);camera.ready();
  displayPolicy(training.current.beforeMetrics);
  $('training-status').textContent=training.current.committed?'Replay ready: bars illustrate this round’s starting policy. Learned logits, RNG and completed updates are retained; replay adds no optimizer update.':'Round rewound. The same sampled group will replay; the policy and RNG are unchanged.';controls();
+}
+$('reset-round').addEventListener('click',resetRound);
+$('previous').addEventListener('click',()=>{
+ if($('previous').disabled)return;
+ playback.pause();activity='watch';camera.guide();
+ const target=[0,1,2,4,5,6][walkthroughStep()-1];
+ while(stage()>target)training.previous();
+ camera.begin(walkthroughStep(),training.current,{reverse:true});
+ renderRound();playback.show(true,{duration:camera.stationary?1:CAMERA_MS});
 });
-$('next').addEventListener('click',()=>{if(activity==='watch'&&walkthroughStep()<4)playback.step();});
+$('next').addEventListener('click',()=>{
+ if(activity!=='watch'||$('next').disabled)return;
+ playback.pause();camera.guide();if(walkthroughStep()===0)camera.focus();
+ if(walkthroughStep()===4&&playback.progress<1){playback.resume();}
+ else if(walkthroughStep()<5)playback.step();
+ else if(playback.progress<1)playback.resume();
+});
 for(const id of ['group','beta']){
  $(id).addEventListener('input',()=>{$(id+'-value').textContent=$(id).value;if(id==='group')renderSampleIndicators(training.current,false);});
  $(id).addEventListener('change',()=>{if(activity==='idle'){configure();if(id==='group')renderSampleIndicators(training.current,false);}});
 }
-$('math-details').addEventListener('click',()=>{if(activity==='batch')return;playback.pause();$('technical').showModal();typesetStatic();});
+$('math-details').addEventListener('click',()=>{if(activity!=='idle')return;playback.pause();$('technical').showModal();renderMath($('technical'));});
 $('technical').querySelector('.close-dialog').addEventListener('click',()=>$('technical').close());
 $('technical').addEventListener('click',e=>{const r=$('technical').getBoundingClientRect();if(e.target===$('technical')&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))$('technical').close();});
 $('mathjax-loader').addEventListener('load',()=>{if(!$('round-view').hidden)renderCalculation(training.current,stage(),training.current.stats||statistics([0]));});
@@ -243,20 +265,8 @@ function renderResponses(r,s,stats){
  }
 }
 function renderCalculation(r,s,stats){
- const q=String.raw;
- if(s>=1){
-  const statisticsEquation=q`\[\mu_r=\frac1G\sum_i r_i=\frac{${r.rewards.reduce((a,b)=>a+b,0)}}{${r.params.group}}\approx${fmt(stats.mean)}\]\[\sigma_r=\sqrt{\frac1G\sum_i(r_i-\mu_r)^2}${narrowMath.matches?'\\]\\[\\sigma_r':''}\approx\sqrt{${(stats.std**2).toFixed(4)}}\approx${fmt(stats.std)}\]`;
-  const i=Math.min(selected,r.outcomes.length-1);
-  const advantageEquation=stats.std<1e-12?q`\[\sigma_r=0\quad\Longrightarrow\quad A_i=0\ \forall i\]`:narrowMath.matches?q`\[A_{${i+1}}=\frac{r_{${i+1}}-\mu_r}{\sigma_r}\]\[\frac{${fmt(r.rewards[i])}-${fmt(stats.mean)}}{${fmt(stats.std)}}\approx${signed(stats.advantages[i],3)}\]`:q`\[A_{${i+1}}=\frac{r_{${i+1}}-\mu_r}{\sigma_r}\approx\frac{${fmt(r.rewards[i])}-${fmt(stats.mean)}}{${fmt(stats.std)}}\approx${signed(stats.advantages[i],3)}\]`;
-  prepareMath('statistics-equation',statisticsEquation);prepareMath('advantage-equation',advantageEquation);
- }else{
-  prepareMath('statistics-equation','');prepareMath('advantage-equation','');
- }
- reveal($('statistics-equation'),s>=3);reveal($('advantage-equation'),s>=4);
- $('group-insight').textContent=s>=4?groupInsight(r,stats):'';
- for(const id of ['group-insight'])reveal($(id),s>=4);
- $('group-statistics').textContent=s>=4?`μ = ${fmt(stats.mean)} · σ = ${fmt(stats.std)}`:'';
- if(poolRound!==r&&s>=1){poolRound=r;$('reward-pool').innerHTML=r.rewards.map(v=>`<span class="reward-token" style="--series:${v>=.5?'var(--green)':'var(--red)'}">${v}</span>`).join('');}
+ groupComparison.prepare(r,stats);
+ if(poolRound!==r&&s>=1){poolRound=r;$('reward-pool').innerHTML=r.rewards.map((v,i)=>`<span class="reward-token" data-sample="${i+1}" data-reward="${v}" aria-label="Response ${i+1}: reward ${v}" style="--series:${v>=.5?'var(--green)':'var(--red)'}">${v}</span>`).join('');}
  if(s===0){poolRound=null;$('reward-pool').replaceChildren();}
  const stories=[
   r.number===1?'Start with one question and four possible answers. The policy gives each answer a chance of being chosen.':'Start another round with the probabilities learned so far.',
@@ -265,7 +275,7 @@ function renderCalculation(r,s,stats){
   'Find the average reward (μ) and the spread of rewards (standard deviation, σ). These let us compare each response with its group.',
   'Positive advantage: better than the group average. Negative advantage: worse than average. Zero advantage: no relative learning signal.',
   'Relative advantages guide a gradient-based update to logits. Softmax converts the updated logits into the next response probabilities.',
-  'Sample again using the updated policy.'
+  'The next group will be sampled from these updated probabilities.'
  ];
  const notices=[
   'The bars are chances, not a fixed sequence of answers. Both direct answers and scratchpad answers can be correct.',
@@ -276,17 +286,18 @@ function renderCalculation(r,s,stats){
   'Positive advantages encourage sampled answers; negative ones discourage them. Counts and the KL penalty also matter, so watch the actual bar changes.',
   'Updated probabilities determine which responses are likely in the next group. Individual changes reflect sampling, normalization, and KL—not correctness alone.'
  ];
- $('stage-story').textContent=s===4?'Compare group rewards, calculate the mean and standard deviation, then use them to find each response’s relative advantage.':stories[s];
+ $('stage-story').textContent=s===4?'Compare group rewards, calculate the mean and standard deviation, then use them to find each response’s relative advantage.':stories[s];mathify($('stage-story'));mathify($('group-insight'));
  $('notice').textContent=notices[s];
 }
 function animate(p){
- progress=p;const r=training.current,s=stage(),content=computationProgress(p,s),visual=reducedMotion()?1:content;
- if(activity==='watch')camera.frame(walkthroughStep(),r,p,(cameraDuration(s)?Math.min(1,p*playback.durations[s]/cameraDuration(s)):1),playback.animating&&!(s===5&&content>=.66));
+ camera.clip();
+ progress=p;const r=training.current,s=stage(),content=computationProgress(p,s),visual=reducedMotion()||camera.reverse?1:s===4?.2*phase(Math.min(1,p*playback.duration()/CAMERA_MS),.25,1)+.8*content:content;
+ if(activity==='watch'&&s!==6)camera.frame(walkthroughStep(),r,p,(cameraDuration(s)?Math.min(1,p*playback.duration()/cameraDuration(s)):1),playback.animating);
  $('question-node').style.opacity=1;
  for(const [i,row] of [...$('responses').children].entries()){
   const delay=i/Math.max(1,r.params.group)*.24,arrival=s===1?phase(visual,delay,.58+delay):1;
   row.style.opacity=s<1?0:arrival;row.style.transform=`translateY(${s===1?(1-arrival)*6:0}px)`;
-  const badge=document.querySelector(`#policy-bars .sample-indicator[data-sample-id="${i+1}"]`);if(badge)badge.style.opacity=arrival;
+  const badge=document.querySelector(`#policy-bars .sample-indicator.current-sample[data-round="${r.number}"][data-sample-id="${i+1}"]`);if(badge)badge.style.opacity=arrival;
   const code=row.querySelector('.response-text');if(s===1){const t=phase(visual,.04+delay,.66+delay);code.textContent=code.dataset.text?.slice(0,Math.ceil(code.dataset.text.length*t))||'';}
   const verification=s<2?0:s===2?phase(visual,.08+delay,.42+delay):1;
   const start=outlinePalette.neutral,end=r.outcomes[i]===undefined?start:verify(CANDIDATES[r.outcomes[i]].text)?outlinePalette.positive:outlinePalette.negative;
@@ -297,34 +308,32 @@ function animate(p){
   row.style.setProperty('--attention',s===4?Math.sin(Math.PI*phase(visual,.15+delay,.9)):0);
  }
  // Frame the destination during the camera move; computed values wait for settling.
- $('verifier').style.opacity=1;
- $('comparison-node').style.opacity=1;
- $('group-statistics').style.opacity=s===4?phase(visual,.16,.48):1;
+ $('verifier').style.opacity=s>=2?1:0;
+ $('comparison-node').style.opacity=s>=4?1:0;
+
  if(s===4)$('reward-pool').querySelectorAll('.reward-token').forEach((e,i)=>{
   const source=$('verifier');if(!source)return;
   const a=source.getBoundingClientRect(),pool=$('reward-pool').getBoundingClientRect();
   const scale=camera.scale,left=pool.left+(e.offsetLeft-$('reward-pool').offsetLeft)*scale,top=pool.top+(e.offsetTop-$('reward-pool').offsetTop)*scale;
-  const t=phase(visual,.04+i/r.params.group*.16,.48+i/r.params.group*.16);
+  const t=phase(visual,.01+i/r.params.group*.04,.12+i/r.params.group*.04);
   e.style.translate=`${((a.left+a.width/2-left)/scale-e.offsetWidth/2)*(1-t)}px ${((a.bottom-top)/scale-e.offsetHeight/2)*(1-t)}px`;e.style.opacity=phase(visual,0,.12);
  });else $('reward-pool').querySelectorAll('.reward-token').forEach(e=>{e.style.translate='0px 0px';e.style.opacity=1;});
- $('statistics-equation').style.opacity=s===4?mathOpacity('statistics-equation',visual,.16,.48):s>3&&mathReady.has($('statistics-equation'))?1:0;
- $('advantage-equation').style.opacity=s===4?mathOpacity('advantage-equation',visual,.5,.82):s>4&&mathReady.has($('advantage-equation'))?1:0;
- // Mean, then spread: retain both when the individual advantages arrive.
- const equations=$('statistics-equation').querySelectorAll('mjx-container[display="true"]');
- equations.forEach((e,i)=>{e.style.opacity=s===4?phase(visual,.12+i*.12,.32+i*.12):1;});
- $('update-node').style.opacity=1;
+ groupComparison.frame(s,visual);
+ if(s===4)camera.followComparison(content,playback.animating);
+ $('update-node').style.opacity=s>=5?1:0;
  $('comparison-node').style.setProperty('--attention',s===4?Math.sin(Math.PI*visual):0);
  $('update-node').style.setProperty('--attention',s===5?Math.sin(Math.PI*visual):0);
- const after=s>=5&&r.committed;
- if(activity==='watch')displayPolicy(after?r.afterMetrics:r.beforeMetrics,r.beforeMetrics,s===5?phase(visual,.15,.52):1);
- $('update-values').style.opacity=s===5?phase(visual,.15,.3):1;
- for(const id of ['group-insight'])$(id).style.opacity=s===4?phase(visual,.72,.95):1;
+ const policyBlend=policyUpdate.reveal(s,visual),after=s>=5&&r.committed&&(s>5||policyBlend>0);
+ if(activity==='watch'){displayPolicy(after?r.afterMetrics:r.beforeMetrics,r.beforeMetrics,s===5?policyBlend:1);$('completed').textContent=training.history.length-(r.committed&&s<5?1:0);}
+ policyUpdate.frame(r,policyBlend);
+ if(s===5&&!camera.userControlled)policyUpdate.follow(content,playback.animating);
+
  $('connections').querySelectorAll('.signal').forEach(e=>{
   const path=e.previousElementSibling,role=path.dataset.role;
   const t=phase(visual,role==='advantage'?0:.02,role==='advantage'?.6:role==='update'?.45:.72);
   const point=path.getPointAtLength(path.getTotalLength()*t);e.setAttribute('cx',point.x);e.setAttribute('cy',point.y);e.style.opacity=visual<.95?Math.sin(Math.PI*t):0;
  });
- $('connections').querySelectorAll('.feedback-path').forEach(path=>{const length=path.getTotalLength();path.style.strokeDasharray=length;path.style.strokeDashoffset=length*(1-phase(visual,.66,1));camera.returnAlong(content,path,playback.animating);});
+ $('connections').querySelectorAll('.feedback-path').forEach(path=>{const length=path.getTotalLength();path.style.strokeDasharray=length;path.style.strokeDashoffset=length*(1-(s===6?phase(visual,0,.8):0));if(s===6)camera.returnAlong(content,path,playback.animating);});
 }
 function drawConnections(paint=true){
  if($('round-view').hidden)return;layoutSamples();reserveGeometry();
@@ -378,13 +387,14 @@ function drawConnections(paint=true){
  if(s>=4&&rows.length)compare(s===4,true);
 
  if(s>=5){const a=point($('comparison-node'),true),b=point($('update-node'),false);path(`M${a.x} ${a.y}V${b.y}`,s===5,false,'update');}
- if(s>=5){const a=point($('update-node'),true),b=point($('question-node'),false);path(`M${a.x} ${a.y}V${a.y+18}H${width-7}V${b.y-18}H${b.x}V${b.y}`,false,true);}
+ if(s>=5){const a=point($('update-node'),true),b=point($('question-node'),false),rail=Math.max(width-7,(Math.max($('comparison-node').getBoundingClientRect().right,$('update-node').getBoundingClientRect().right)-base.left)/scale+10);path(`M${a.x} ${a.y}V${a.y+18}H${rail}V${b.y-18}H${b.x}V${b.y}`,false,true);}
  if(paint!==false)animate(progress);
 }
 new ResizeObserver(()=>{camera.invalidate();requestAnimationFrame(drawConnections);}).observe($('flow-space'));
 window.addEventListener('resize',()=>{drawConnections();camera.resize(playback.animating);});
 narrowMath.addEventListener('change',()=>{if(!$('round-view').hidden)renderCalculation(training.current,stage(),training.current.stats||statistics([0]));});
 configure();displayPolicy(metrics(training.logits,training.reference));controls();
+for(const selector of ['#relative .parameters','#technical'])mathify(document.querySelector(selector));
 
 // The lesson link is a navigation action; reduced motion retains an immediate jump.
 document.querySelector('.lesson-next').addEventListener('click',event=>{event.preventDefault();$('reasoning').scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'start'});$('reasoning-title').setAttribute('tabindex','-1');$('reasoning-title').focus({preventScroll:true});});

@@ -14,6 +14,7 @@
       "evaluation": "loose-200.eval.json",
       "rowIndex": 1,
       "evaluationSha256": "372b96ac8b4eb6f16a602315b25eb52f97940e0565f34d1baad3c9934d97eea7",
+      "tokens": 7,
       "nonzeroOperands": true
     },
     {
@@ -29,22 +30,24 @@
       "evaluation": "loose-25.eval.json",
       "rowIndex": 113,
       "evaluationSha256": "f0ae8af3666cdea509bc9a007909fd6651dca9ce8cb71b1be6110ed8967a7f3e",
+      "tokens": 8,
       "nonzeroOperands": true
     },
     {
       "approvedNumber": 3,
-      "category": "loose-only",
-      "prompt": "9+3+0=",
-      "completion": "12+0=2.",
-      "answer": 12,
+      "category": "both-accept",
+      "prompt": "8+8+8=",
+      "completion": "26+8=24.",
+      "answer": 24,
       "looseReward": 1,
-      "strictReward": 0,
-      "run": "base",
-      "step": 0,
-      "evaluation": "base.eval.json",
-      "rowIndex": 300,
-      "evaluationSha256": "b8deb120205ecb130ed32fbe0e16647dcc46fc1e6b21138ac76fb8c1a95f4a58",
-      "nonzeroOperands": false
+      "strictReward": 1,
+      "run": "loose",
+      "step": 5,
+      "evaluation": "loose-5.eval.json",
+      "rowIndex": 456,
+      "evaluationSha256": "42f7be850806cead98ecba6f85a13ef7bac42c4a8df89ae1c5e223c538c00556",
+      "tokens": 8,
+      "nonzeroOperands": true
     },
     {
       "approvedNumber": 4,
@@ -59,6 +62,7 @@
       "evaluation": "strict-25.eval.json",
       "rowIndex": 524,
       "evaluationSha256": "8df139bc3b52266f0fb2982d02fcb5ec1fb8b49015b0680986f6826ca9d06cdd",
+      "tokens": 9,
       "nonzeroOperands": true
     },
     {
@@ -74,6 +78,7 @@
       "evaluation": "loose-25.eval.json",
       "rowIndex": 206,
       "evaluationSha256": "f0ae8af3666cdea509bc9a007909fd6651dca9ce8cb71b1be6110ed8967a7f3e",
+      "tokens": 6,
       "nonzeroOperands": true
     },
     {
@@ -89,6 +94,7 @@
       "evaluation": "loose-200.eval.json",
       "rowIndex": 19,
       "evaluationSha256": "372b96ac8b4eb6f16a602315b25eb52f97940e0565f34d1baad3c9934d97eea7",
+      "tokens": 8,
       "nonzeroOperands": true
     },
     {
@@ -104,6 +110,7 @@
       "evaluation": "loose-200.eval.json",
       "rowIndex": 284,
       "evaluationSha256": "372b96ac8b4eb6f16a602315b25eb52f97940e0565f34d1baad3c9934d97eea7",
+      "tokens": 8,
       "nonzeroOperands": true
     },
     {
@@ -119,22 +126,24 @@
       "evaluation": "loose-25.eval.json",
       "rowIndex": 202,
       "evaluationSha256": "f0ae8af3666cdea509bc9a007909fd6651dca9ce8cb71b1be6110ed8967a7f3e",
+      "tokens": 7,
       "nonzeroOperands": true
     },
     {
       "approvedNumber": 9,
-      "category": "loose-only",
-      "prompt": "5+9+0=",
-      "completion": "14+0=12.",
-      "answer": 14,
+      "category": "both-accept",
+      "prompt": "4+1+5=",
+      "completion": "7+5=10.",
+      "answer": 10,
       "looseReward": 1,
-      "strictReward": 0,
-      "run": "base",
-      "step": 0,
-      "evaluation": "base.eval.json",
-      "rowIndex": 602,
-      "evaluationSha256": "b8deb120205ecb130ed32fbe0e16647dcc46fc1e6b21138ac76fb8c1a95f4a58",
-      "nonzeroOperands": false
+      "strictReward": 1,
+      "run": "loose",
+      "step": 10,
+      "evaluation": "loose-10.eval.json",
+      "rowIndex": 346,
+      "evaluationSha256": "abfd76a89dd5a3ee5d6f123b941a57d8d9e224e3c28bd3081f7b3fba9ef97b8a",
+      "tokens": 7,
+      "nonzeroOperands": true
     },
     {
       "approvedNumber": 10,
@@ -149,6 +158,7 @@
       "evaluation": "loose-25.eval.json",
       "rowIndex": 410,
       "evaluationSha256": "f0ae8af3666cdea509bc9a007909fd6651dca9ce8cb71b1be6110ed8967a7f3e",
+      "tokens": 8,
       "nonzeroOperands": true
     },
     {
@@ -164,6 +174,7 @@
       "evaluation": "loose-200.eval.json",
       "rowIndex": 198,
       "evaluationSha256": "372b96ac8b4eb6f16a602315b25eb52f97940e0565f34d1baad3c9934d97eea7",
+      "tokens": 8,
       "nonzeroOperands": true
     },
     {
@@ -179,6 +190,7 @@
       "evaluation": "loose-200.eval.json",
       "rowIndex": 2,
       "evaluationSha256": "372b96ac8b4eb6f16a602315b25eb52f97940e0565f34d1baad3c9934d97eea7",
+      "tokens": 8,
       "nonzeroOperands": true
     },
     {
@@ -194,6 +206,7 @@
       "evaluation": "loose-25.eval.json",
       "rowIndex": 865,
       "evaluationSha256": "f0ae8af3666cdea509bc9a007909fd6651dca9ce8cb71b1be6110ed8967a7f3e",
+      "tokens": 7,
       "nonzeroOperands": true
     },
     {
@@ -209,6 +222,7 @@
       "evaluation": "strict-25.eval.json",
       "rowIndex": 312,
       "evaluationSha256": "8df139bc3b52266f0fb2982d02fcb5ec1fb8b49015b0680986f6826ca9d06cdd",
+      "tokens": 8,
       "nonzeroOperands": true
     },
     {
@@ -224,6 +238,7 @@
       "evaluation": "loose-25.eval.json",
       "rowIndex": 416,
       "evaluationSha256": "f0ae8af3666cdea509bc9a007909fd6651dca9ce8cb71b1be6110ed8967a7f3e",
+      "tokens": 6,
       "nonzeroOperands": true
     },
     {
@@ -239,6 +254,7 @@
       "evaluation": "strict-25.eval.json",
       "rowIndex": 576,
       "evaluationSha256": "8df139bc3b52266f0fb2982d02fcb5ec1fb8b49015b0680986f6826ca9d06cdd",
+      "tokens": 8,
       "nonzeroOperands": true
     },
     {
@@ -254,6 +270,7 @@
       "evaluation": "strict-50.eval.json",
       "rowIndex": 954,
       "evaluationSha256": "a440122775670acfd2c9b6c425578ff5e67c70319bbd9d722a3dce7485885027",
+      "tokens": 6,
       "nonzeroOperands": false
     },
     {
@@ -269,6 +286,7 @@
       "evaluation": "strict-25.eval.json",
       "rowIndex": 609,
       "evaluationSha256": "8df139bc3b52266f0fb2982d02fcb5ec1fb8b49015b0680986f6826ca9d06cdd",
+      "tokens": 8,
       "nonzeroOperands": true
     },
     {
@@ -284,6 +302,7 @@
       "evaluation": "strict-50.eval.json",
       "rowIndex": 533,
       "evaluationSha256": "a440122775670acfd2c9b6c425578ff5e67c70319bbd9d722a3dce7485885027",
+      "tokens": 8,
       "nonzeroOperands": true
     },
     {
@@ -299,15 +318,16 @@
       "evaluation": "strict-50.eval.json",
       "rowIndex": 958,
       "evaluationSha256": "a440122775670acfd2c9b6c425578ff5e67c70319bbd9d722a3dce7485885027",
+      "tokens": 7,
       "nonzeroOperands": true
     }
   ],
   "distribution": {
-    "loose-only": 17,
-    "both-accept": 2,
+    "loose-only": 15,
+    "both-accept": 4,
     "both-reject": 1
   },
-  "nonzeroOperandQuestions": 17,
-  "requestedNonzeroOperandQuestions": 16,
+  "nonzeroOperandQuestions": 19,
+  "requestedNonzeroOperandQuestions": 19,
   "sourceIndexAdjustments": []
 }

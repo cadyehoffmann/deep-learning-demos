@@ -17,7 +17,7 @@ with sync_playwright() as p:
   for step in range(1,5):
    page.locator('#next').click()
    if step<4:page.wait_for_function('!deepseek.playback.animating')
-   else:page.wait_for_function('deepseek.playback.progress>.61');page.locator('#pause').click()
+   else:page.wait_for_function('deepseek.playback.progress>.61');(page.locator('#play').click() if page.evaluate('deepseek.playback.playing') else page.evaluate('deepseek.playback.pause()'))
    page.wait_for_timeout(50)
    state=page.evaluate('''()=>{const cam=deepseek.camera,b=cam.bounds(deepseek.walkthroughStep),base=document.getElementById('flow-space').getBoundingClientRect(),bar=document.querySelector('.walk-toolbar').getBoundingClientRect();return {top:base.top+b.top*cam.scale,bottom:base.top+b.bottom*cam.scale,toolbar:bar.bottom,scale:cam.scale,fit:document.getElementById('flow-space').dataset.viewportFit,fallback:cam.plan?.fallback,step:deepseek.walkthroughStep}}''')
    check(f'Active step {step} visible or explicitly readable scroll fallback {width}/G{g}',state['top']>=state['toolbar']-1 and (state['fit']=='scroll' or state['bottom']<=height-10) and state['scale']>=.88)
@@ -27,7 +27,7 @@ with sync_playwright() as p:
    page.screenshot(path=f'/private/tmp/deepseek-framed-{width}-{height}-g{g}-step{step}.png');views.append({'width':width,'height':height,'g':g,**state})
   original=page.evaluate('JSON.stringify(deepseek.training.snapshot())');page.locator('#play').click();page.wait_for_function('deepseek.activity==="idle"')
   check('Return happens after update and never trains again '+str((width,g)),page.evaluate('deepseek.training.history.length===1&&deepseek.training.rounds.length===1&&deepseek.camera.scale===1') and original==page.evaluate('JSON.stringify(deepseek.training.snapshot())') and page.locator('#question-node').evaluate('(e)=>{const b=e.getBoundingClientRect(),bar=document.querySelector(".walk-toolbar").getBoundingClientRect();return b.top>=bar.bottom&&b.bottom<innerHeight}'))
-  page.locator('#reset-round').click();saved=page.evaluate('JSON.stringify(deepseek.training.snapshot())');page.locator('#next').click();page.wait_for_function('deepseek.playback.progress>.02');page.locator('#pause').click();frozen=page.evaluate('({scroll:scrollY,scale:deepseek.camera.scale,p:deepseek.playback.progress})');page.wait_for_timeout(180)
+  page.locator('#reset-round').click();saved=page.evaluate('JSON.stringify(deepseek.training.snapshot())');page.locator('#next').click();page.wait_for_function('deepseek.playback.progress>.02');(page.locator('#play').click() if page.evaluate('deepseek.playback.playing') else page.evaluate('deepseek.playback.pause()'));frozen=page.evaluate('({scroll:scrollY,scale:deepseek.camera.scale,p:deepseek.playback.progress})');page.wait_for_timeout(180)
   check('Pause during camera transition has no jump '+str((width,g)),frozen==page.evaluate('({scroll:scrollY,scale:deepseek.camera.scale,p:deepseek.playback.progress})'))
   page.locator('#reset-round').click();page.wait_for_timeout(200);check('Reset cancels stale camera and keeps replay read-only '+str((width,g)),saved==page.evaluate('JSON.stringify(deepseek.training.snapshot())') and page.evaluate('deepseek.walkthroughStep===0&&deepseek.camera.scale===1'))
  # A complete automatic round, including the return, with no extra group/update.

@@ -41,7 +41,7 @@ def run():
                     requestAnimationFrame(sample);}requestAnimationFrame(sample);''')
                 page.locator('#watch').click();page.wait_for_function('Math.abs(document.querySelector("#round-view .walk-toolbar").getBoundingClientRect().top)<3');page.evaluate('motionFrames=[]');page.locator('#play').click()
                 page.wait_for_function('deepseek.training.cursor.stage===4 && deepseek.playback.progress>.8')
-                page.locator('#pause').click()
+                (page.locator('#play').click() if page.evaluate('deepseek.playback.playing') else page.evaluate('deepseek.playback.pause()'))
                 signature = '''()=>JSON.stringify({progress:deepseek.playback.progress,state:deepseek.training.snapshot(),
                   tokens:Array.from(document.querySelectorAll('.reward-token')).map(e=>e.style.translate),
                   dots:Array.from(document.querySelectorAll('.signal')).map(e=>[e.getAttribute('cx'),e.getAttribute('cy')])})'''
