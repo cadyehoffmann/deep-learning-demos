@@ -26,9 +26,9 @@ with sync_playwright() as p:
  for interval in [5,10,25,50]:
   page.locator('[data-evaluation-interval="'+str(interval)+'"]').click();idle();page.locator('#lab-reset').click();
   count=200//interval+1
-  check('Both static comparisons use one shared interval '+str(interval),all(page.locator('#kl-compare-'+metric+' circle').count()==5*count for metric in ['kl','accuracy']))
+  check('Standalone comparisons remain removed '+str(interval),page.locator('#lab-kl-comparisons,#kl-compare-kl,#kl-compare-accuracy').count()==0)
   for name,color in zip(runs,colors):
-   check('Coefficient palette '+name+'/'+str(interval),page.locator('#kl-compare-kl polyline[data-series='+name+']').get_attribute('stroke')==color and page.locator('#kl-compare-accuracy polyline[data-series='+name+']').get_attribute('stroke')==color)
+   check('Coefficient palette '+name+'/'+str(interval),page.locator('#lab-secondary-chart polyline[data-series='+name+']').get_attribute('stroke')==color)
   for name in runs:
    page.locator('#lab-parameter').evaluate('(e,v)=>e.value=v',dense['runs'][name]['beta']);page.locator('#lab-parameter').dispatch_event('input');page.locator('#lab-before').click();idle();graph_check(0,interval)
    for step in [interval,2*interval]:
@@ -42,7 +42,7 @@ with sync_playwright() as p:
  page.locator('[data-evaluation-interval="10"]').click();idle();page.locator('#lab-before').click();idle()
  for _ in range(3):page.locator('#lab-step').click();idle()
  page.locator('[data-evaluation-interval="25"]').click();idle();check('Interval change maps 30 to actual checkpoint 25',page.evaluate('strategyLabs.frame.step===25&&!strategyLabs.state.playing'))
- page.locator('#lab-math').click();check('Frequency and methodology moved into Math Details',all(x in page.locator('#r-math-methodology').inner_text() for x in ['every 5 optimizer updates','1,000 question draws','training RNG','visual only']));page.keyboard.press('Escape');check('Density explanation removed', 'checkpoint density differs' not in page.locator('#lab-kl-comparisons').inner_text())
+ page.locator('#lab-math').click();check('Frequency and methodology moved into Math Details',all(x in page.locator('#r-math-methodology').inner_text() for x in ['every 5 optimizer updates','1,000 question draws','training RNG','visual only']));page.keyboard.press('Escape');check('Redundant comparison section removed',page.locator('#lab-kl-comparisons').count()==0)
  # Real-time playback, without reduced motion. SVG and all numerical measurements stay stable.
  page.emulate_media(reduced_motion='no-preference');page.locator('[data-evaluation-interval="10"]').click();idle();page.locator('#lab-before').click();idle()
  page.evaluate('''window.oldAxes=document.querySelector('#lab-secondary-chart [data-layer=axes]');window.oldLine=document.querySelector('#lab-secondary-chart polyline');window.oldPoint=document.querySelector('#lab-secondary-chart circle');''')

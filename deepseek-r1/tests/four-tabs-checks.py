@@ -26,7 +26,7 @@ with sync_playwright() as p:
  def idle():page.wait_for_function('!strategyLabs.state.busy&&!reasoningDemo.state.busy')
  def choose(tab):page.locator('[data-experiment='+tab+']').click();idle()
  for tab in ['A','B','C']:
-  choose(tab);check(tab+' intended sections and initially hidden training card',page.locator('#strategy-labs section:visible').count()==(3 if tab=='B' else 2) and page.locator('#lab-response').is_hidden() and page.locator('.lab-provisional').is_visible())
+  choose(tab);check(tab+' intended sections and initially hidden training card',page.locator('#strategy-labs section:visible').count()==2 and page.locator('#lab-response').is_hidden() and page.locator('.lab-provisional').is_visible())
   for i,item in enumerate(candidates['tabs'][tab]):
    if i:page.locator('#lab-next').click()
    check(f'{tab} candidate navigation {i+1}: exact recordings',page.locator('#lab-comparison .r-output').all_text_contents()==[r['completion'][:-1] for r in item['responses']] and page.locator('#lab-counter').inner_text()==f'{i+1} / 20')

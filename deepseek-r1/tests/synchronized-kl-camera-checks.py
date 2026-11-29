@@ -53,8 +53,7 @@ with sync_playwright() as p:
    check('Responses and metrics still follow selected beta '+selected,page.evaluate('strategyLabs.state.run')==selected and page.evaluate('strategyLabs.stats.accuracy')==next(f['metrics']['accuracy'] for f in frames[selected] if f['step']==step))
   if selected=='beta050':chart.screenshot(path='/private/tmp/deepseek-sync-kl-final.png')
  page.locator('#lab-before').click();page.wait_for_function('!strategyLabs.state.busy');verify(0,'beta1');page.locator('#lab-after').click();page.wait_for_function('!strategyLabs.state.busy');verify(200,'beta1')
- # The old independent comparison's toggles cannot hide a playback curve.
- page.locator('#lab-kl-comparisons .kl-comparison-legend').first.locator('[data-run=beta050]').click();check('Full-comparison toggles cannot hide training curves',chart.locator('polyline').count()==5);page.locator('#lab-kl-comparisons .kl-comparison-legend').first.locator('[data-run=beta050]').click()
+ check('No standalone comparison section or toggles',page.locator('#lab-kl-comparisons,.kl-comparison-legend').count()==0 and chart.locator('polyline').count()==5)
  page.locator('#lab-reset').click();verify(0,'beta1');page.locator('#lab-play').click();page.wait_for_function('strategyLabs.frame.step===10');page.locator('#lab-pause').click();page.wait_for_function('!strategyLabs.state.busy');verify(10,'beta1');signature=chart.inner_html();page.wait_for_timeout(2700);check('Pause freezes all curves together',signature==chart.inner_html());page.locator('#lab-play').click();page.wait_for_function('strategyLabs.frame.step===20');page.locator('#lab-pause').click();page.wait_for_function('!strategyLabs.state.busy');verify(20,'beta1')
  page.locator('#lab-after').click();page.wait_for_function('!strategyLabs.state.busy')
  for width in [1440,1024,390,320]:
