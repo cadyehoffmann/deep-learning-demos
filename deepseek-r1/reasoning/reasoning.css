@@ -21,7 +21,7 @@
 #reasoning .r-response[data-correct=true]{border-color:var(--green)}#reasoning .r-response[data-correct=false]{border-color:var(--red)}
 #reasoning .r-response h3{font-size:18px;font-weight:750}#reasoning .r-model-note{font-size:13px;color:var(--muted);margin:2px 0 5px}
 #reasoning .r-output{height:65px;display:flex;align-items:center;white-space:pre;font:700 clamp(25px,3.1vw,37px)/1.3 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:-.04em;color:var(--ink)}
-#reasoning .r-output .r-final{color:var(--blue)}#reasoning .r-token{animation:r-token-in .16s ease-out both}
+#reasoning .r-output .r-final.r-correct-final{color:var(--green)}#reasoning .r-output .r-final.r-incorrect-final{color:var(--red)}#reasoning .r-token{animation:r-token-in .16s ease-out both}
 #reasoning .r-verdict{font-size:18px;font-weight:750;min-height:27px;margin:0}#reasoning .r-verdict[data-correct=true]{color:var(--green)}#reasoning .r-verdict[data-correct=false]{color:var(--red)}
 #reasoning .r-reward{font-size:14px;min-height:42px;margin:4px 0 0;line-height:1.5}
 #reasoning .r-sample-key{font-size:12px;color:var(--muted);margin:9px 0 16px}
@@ -84,3 +84,135 @@
 /* Reuse the probability-bar whale as a colorable tab glyph. */
 #reasoning .r-experiments .r-tab-whale{display:inline-block;flex:0 0 22px;width:22px;height:20px;opacity:1;background-color:#4d6bfe;-webkit-mask:url('../assets/deepseek-whale.svg') center / contain no-repeat;mask:url('../assets/deepseek-whale.svg') center / contain no-repeat}
 #reasoning .r-experiments button[aria-pressed=true] .r-tab-whale{background-color:var(--accent-ink)}
+#reasoning .r-training-badge{display:block;min-height:23px;font-size:12px;font-weight:750;color:var(--blue);margin:3px 0}
+#reasoning .r-verifier-why{font-size:15px;line-height:1.5;min-height:4.5em;margin:7px 0 0}
+#reasoning .r-output .r-valid-final{background:#42c99a24;color:var(--green);box-shadow:inset 0 -2px var(--green)}
+#reasoning .r-optimization-signal{font-size:14px;line-height:1.6;margin:0 0 8px;max-width:950px}
+#reasoning .r-verifier-secondary{font-size:13px;color:var(--muted);margin:-8px 0 18px;line-height:1.5}
+#reasoning[data-active-experiment=D] #r-config-label{min-width:290px;max-width:340px}
+#reasoning[data-active-experiment=D] #r-config-name{grid-column:1/-1;font-size:17px;line-height:1.4}
+#reasoning[data-active-experiment=D] #r-config{grid-column:1/-1}
+#reasoning[data-active-experiment=D] .r-model-note{font-size:16px;color:var(--ink);line-height:1.5;min-height:3em}
+#reasoning .r-legend span[data-line-style=dashed]::before{border-top-style:dashed}
+#reasoning[data-active-experiment=D] .r-metric strong{font-size:26px}
+#reasoning[data-active-experiment=D] .r-metric strong{overflow-wrap:normal}
+@media(max-width:540px){#reasoning[data-active-experiment=D] #r-config-label{min-width:0;max-width:none}#reasoning[data-active-experiment=D] .r-metric strong{font-size:21px}#reasoning[data-active-experiment=D] .r-metric>span{min-height:54px}}
+#reasoning .r-optimization-signal{min-height:3.2em}
+@media(max-width:540px){#reasoning .r-example-source{min-height:6em}#reasoning .r-optimization-signal{min-height:8em}}
+
+#reasoning .r-metric strong .r-metric-unit{display:inline-block;max-width:100%;font-size:12px;font-weight:500;line-height:1.35;vertical-align:baseline}
+
+#reward-hacking{display:none}
+#reasoning[data-active-experiment="D"] .r-panel>:not(.r-experiments):not(#reward-hacking){display:none}
+#reasoning[data-active-experiment="D"] #reward-hacking{display:block}
+#reward-hacking section{padding-top:20px}
+#reward-hacking h3{font-size:22px;margin:0 0 12px}
+#reward-hacking .rh-lead{font-size:18px;font-weight:650;margin:10px 0}
+#reward-hacking .rh-training{border-top:1px solid var(--line);margin-top:26px}
+#reward-hacking .rh-question{margin:18px 0 12px}
+#reward-hacking .rh-question h3{font-size:30px;margin:3px 0}
+#reward-hacking .rh-question>span,#reward-hacking .rh-caption,#reward-hacking .rh-provenance{color:var(--muted);font-size:13px;line-height:1.5}
+#reward-hacking .rh-navigation{display:flex;gap:12px;align-items:center;justify-content:center;margin:16px 0}
+#reward-hacking .rh-navigation strong{min-width:60px;text-align:center}
+#reward-hacking .rh-config{display:flex;flex-direction:column;font-size:17px;font-weight:650;gap:8px;margin:16px 0}
+#reward-hacking select{background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:10px;border-radius:6px;max-width:380px;font:inherit}
+#reward-hacking #rh-response{max-width:700px;margin:14px auto}
+#reward-hacking .r-verifier-why{min-height:0}
+#reward-hacking .rh-actual{font-weight:700;margin:14px 0 0;color:var(--red)}
+#reward-hacking .rh-actual[data-correct="true"]{color:var(--green)}
+#reward-hacking #rh-chart{width:100%;height:220px;display:block}
+#reward-hacking #rh-chart text{fill:var(--muted);font-size:11px}
+#reward-hacking .r-metric strong{font-size:25px}
+@media(max-width:540px){#reward-hacking .rh-navigation{gap:7px}#reward-hacking .rh-navigation button{font-size:13px;padding:8px}#reward-hacking .r-metric strong{font-size:21px}#reward-hacking .r-metrics{gap:8px}#reward-hacking .r-output{font-size:29px}}
+
+/* Compact training presentation; explanatory notes stay after the graph. */
+#reward-hacking .rh-training #rh-response{max-width:none;margin:10px 0 6px}
+#reward-hacking .rh-training #rh-selected-card{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;padding:12px 16px}
+#reward-hacking #rh-selected-card .rh-question{grid-column:1;grid-row:1;margin:0}
+#reward-hacking #rh-selected-card .rh-question h3{font-size:28px;line-height:1.2;margin:2px 0}
+#reward-hacking #rh-selected-card>h3{grid-column:2;grid-row:1;font-size:18px;margin:0;align-self:center}
+#reward-hacking #rh-selected-card>.r-model-note{grid-column:2;grid-row:2;margin:0;font-size:14px;color:var(--ink)}
+#reward-hacking #rh-selected-card>.r-output{grid-column:1;grid-row:2/4;height:56px;font-size:36px}
+#reward-hacking #rh-selected-card>.r-verdict{grid-column:2;grid-row:3}
+#reward-hacking #rh-selected-card>.r-reward{grid-column:2;grid-row:4;min-height:0;margin:0}
+#reward-hacking #rh-selected-card>.rh-actual{grid-column:1;grid-row:4;margin:0;font-size:15px}
+#reward-hacking #rh-selected-card>.r-verifier-why{grid-column:1/-1;grid-row:5;margin:3px 0 0;font-size:14px;min-height:0}
+#reward-hacking #rh-evaluation-next{display:block;margin:4px 0 8px auto;padding:6px 12px}
+#reward-hacking #rh-metrics{margin:6px 0 8px}
+#reward-hacking #rh-metrics .r-metric{padding:7px 0}
+#reward-hacking #rh-chart{height:200px}
+#reward-hacking .rh-training .r-chart-heading h3{font-size:17px;margin:0}
+#reward-hacking .rh-support{margin-top:12px}
+#reward-hacking .rh-support p{margin-bottom:8px}
+#reasoning:not([data-active-experiment="D"]) .r-question{padding:10px 0}
+#reasoning:not([data-active-experiment="D"]) .r-response{padding:12px 16px}
+#reasoning:not([data-active-experiment="D"]) .r-output{height:54px}
+#reasoning:not([data-active-experiment="D"]) .r-reward{min-height:24px}
+#reasoning:not([data-active-experiment="D"]) .r-metrics{margin:10px 0 8px}
+#reasoning:not([data-active-experiment="D"]) .r-metric{padding:8px 0}
+@media(max-width:640px){
+ #reward-hacking .rh-training #rh-selected-card{grid-template-columns:1fr;gap:5px;padding:12px}
+ #reward-hacking #rh-selected-card>*{grid-column:1;grid-row:auto}
+ #reward-hacking #rh-selected-card .rh-question{grid-column:1;grid-row:auto}
+ #reward-hacking #rh-selected-card>.r-output{grid-column:1;grid-row:auto;font-size:32px;height:48px}
+ #reward-hacking #rh-selected-card>h3,#reward-hacking #rh-selected-card>.r-model-note,#reward-hacking #rh-selected-card>.r-verdict,#reward-hacking #rh-selected-card>.r-reward,#reward-hacking #rh-selected-card>.rh-actual,#reward-hacking #rh-selected-card>.r-verifier-why{grid-column:1;grid-row:auto}
+ #reward-hacking #rh-selected-card .rh-question{order:0}
+ #reward-hacking #rh-selected-card>.r-output{order:1}
+ #reward-hacking #rh-selected-card>h3{order:2}
+ #reward-hacking #rh-selected-card>.r-model-note{order:3}
+ #reward-hacking #rh-selected-card>.r-verdict{order:4}
+ #reward-hacking #rh-selected-card>.r-reward{order:5}
+ #reward-hacking #rh-selected-card>.rh-actual{order:6}
+ #reward-hacking #rh-selected-card>.r-verifier-why{order:7}
+}
+
+#reward-hacking #rh-completion-note{font-size:15px;line-height:1.5;color:var(--muted);margin:10px 0}
+/* Reserve each explanatory slot so approved example navigation stays anchored. */
+#reward-hacking .rh-lesson .r-response{display:grid;grid-template-rows:27px 46px 65px 30px 24px 63px;gap:6px;align-content:start}
+#reward-hacking .rh-lesson .r-response>h3,#reward-hacking .rh-lesson .r-model-note,#reward-hacking .rh-lesson .r-verdict,#reward-hacking .rh-lesson .r-reward,#reward-hacking .rh-lesson .r-verifier-why{margin:0;min-height:0}
+#reward-hacking .rh-lesson .r-verifier-why{font-size:15px;line-height:1.4}
+@media(max-width:540px){#reward-hacking .rh-lesson .r-response{grid-template-rows:27px 66px 58px 30px 24px 84px}}
+#reward-hacking .rh-lesson .r-response>h3{line-height:1.2}
+#reward-hacking .rh-lesson .r-model-note{font-size:14px;line-height:1.5;color:var(--ink)}
+/* Reward Hacking training: an explicit choice and a quiet, unloaded starting state. */
+#reward-hacking .rh-training .rh-config{margin:14px 0 10px;gap:7px}
+#reward-hacking #rh-config-name{font-size:17px;margin:0}
+#reward-hacking #rh-config{display:flex;gap:8px}
+#reward-hacking #rh-config button{min-width:145px}
+#reward-hacking #rh-config button[aria-pressed="true"]{background:var(--blue);color:var(--accent-ink);border-color:var(--blue)}
+#reward-hacking #rh-objective{font-size:15px;line-height:1.4;font-weight:500;margin:0;max-width:950px}
+#reward-hacking #rh-compact-conditions{font-size:14px;font-weight:500;color:var(--muted);margin:0}
+#reward-hacking .rh-training #rh-selected-card{padding:10px 14px;grid-template-rows:auto auto auto auto;gap:3px 24px}
+#reward-hacking #rh-selected-card>.r-output{grid-row:2/4;height:50px;font-size:34px}
+#reward-hacking #rh-selected-card>.r-verdict{grid-column:2;grid-row:2}
+#reward-hacking #rh-selected-card>.r-reward{grid-column:2;grid-row:3}
+#reward-hacking #rh-selected-card>.rh-actual{grid-column:1/-1;grid-row:4;font-size:14px}
+#reward-hacking #rh-chart{height:330px}
+#reward-hacking #rh-chart text{font-size:12px}
+#reward-hacking #rh-legend span:first-child::before{border-top-width:5.5px}
+#reward-hacking #rh-legend span:last-child::before{border-top-width:3px}
+#reward-hacking #rh-disclosure{font-size:14px;margin:10px 0}
+#reward-hacking #rh-result{min-height:0;margin:12px 0}
+#reward-hacking #rh-alignment{font-size:15px}
+#reward-hacking #rh-experimental-details{margin-top:12px;font-size:14px;line-height:1.55}
+#reward-hacking #rh-experimental-details summary{cursor:pointer;font-weight:650;color:var(--ink);padding:7px 0}
+#reward-hacking #rh-experimental-details p{margin:7px 0;overflow-wrap:anywhere}
+#reward-hacking #rh-status{color:var(--red);margin-top:10px}
+@media(max-width:640px){
+ #reward-hacking #rh-config button{min-width:0;flex:1;font-size:14px;padding:8px}
+ #reward-hacking #rh-selected-card>.r-output,#reward-hacking #rh-selected-card>.r-verdict,#reward-hacking #rh-selected-card>.r-reward,#reward-hacking #rh-selected-card>.rh-actual{grid-column:1;grid-row:auto}
+ #reward-hacking #rh-selected-card>.r-output{font-size:32px}
+}
+#reasoning .demo-math-button{margin-top:12px;font-size:14px;padding:8px 14px}
+#reasoning #r-math-specific{border-bottom:1px solid var(--line);margin-bottom:16px;padding-bottom:12px}
+#reasoning .dialog-equation{font-size:17px;overflow-x:auto;min-height:58px;margin:12px 0;max-width:100%}
+#reasoning #r-math-methodology{border-top:1px solid var(--line);margin-top:16px;overflow-wrap:anywhere}
+
+/* Aggregate metrics are distinct from green/red individual-response correctness. */
+#reasoning{--blue:#86A4FF;--accuracy-pink:#F472B6;--kl-lavender:#B794F4;--length-turquoise:#4DD4D0;--direct-orange:#F4B578}
+#reasoning .r-investigation{font-size:clamp(24px,2.5vw,32px);font-weight:800;line-height:1.3;margin:24px 0 8px;color:var(--ink)}
+#reasoning .r-metric[data-metric="accuracy"]>strong{color:var(--accuracy-pink)}
+#reasoning .r-metric[data-metric="direct"]>strong{color:var(--direct-orange)}
+#reasoning .r-metric[data-metric="scratchpad"]>strong,#reasoning .r-metric[data-metric="reward"]>strong{color:var(--blue)}
+#reasoning .r-metric[data-metric="kl"]>strong{color:var(--kl-lavender)}
+#reasoning .r-metric[data-metric="length"]>strong{color:var(--length-turquoise)}

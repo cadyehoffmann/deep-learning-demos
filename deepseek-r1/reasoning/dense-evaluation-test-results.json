@@ -1,0 +1,66 @@
+{
+  "suites": [
+    {
+      "suite": "dense-playback-checks",
+      "code": 0
+    },
+    {
+      "suite": "four-tabs-checks",
+      "code": 0
+    },
+    {
+      "suite": "kl-comparison-checks",
+      "code": 0
+    },
+    {
+      "suite": "approved-examples-checks",
+      "code": 0
+    },
+    {
+      "suite": "reward-hacking-checks",
+      "code": 0
+    },
+    {
+      "suite": "reasoning-checks",
+      "code": 0
+    },
+    {
+      "suite": "usability-checks",
+      "code": 0
+    },
+    {
+      "suite": "browser-checks",
+      "code": 0
+    }
+  ],
+  "finalGraphSuites": [
+    {
+      "suite": "dense-playback-checks",
+      "code": 0
+    },
+    {
+      "suite": "kl-comparison-checks",
+      "code": 0
+    },
+    {
+      "suite": "usability-checks",
+      "code": 0
+    }
+  ],
+  "densePlaybackChecks": 592,
+  "uniformFramesPerCoefficient": 41,
+  "originalNonBaseCheckpointsReproduced": 41,
+  "completeOptimizerHistoriesReproduced": 5,
+  "reloadedNonBaseCheckpoints": 200,
+  "reproducedEvaluationCompletions": 200000,
+  "newWeightEvaluationPairs": 159,
+  "originalExperimentalAssetsUnchanged": 199,
+  "demo1Unchanged": true,
+  "intervalPresets": [
+    5,
+    10,
+    25,
+    50
+  ],
+  "defaultInterval": 10
+}

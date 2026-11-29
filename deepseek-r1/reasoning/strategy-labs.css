@@ -1,0 +1,107 @@
+#reasoning{--direct-orange:#F4B578}
+#strategy-labs{display:none}
+#reasoning:not([data-active-experiment="D"]) #strategy-labs{display:block}
+#reasoning:not([data-active-experiment="D"]) #reward-hacking{display:none}
+#strategy-labs section{padding-top:20px}
+#strategy-labs h3{font-size:22px;margin:0 0 12px}
+#strategy-labs .lab-training{border-top:1px solid var(--line);margin-top:25px}
+#strategy-labs .lab-lead{font-size:17px;line-height:1.5}
+#strategy-labs .lab-provisional{font-size:14px;color:var(--blue)}
+#strategy-labs .lab-caption,#strategy-labs details{font-size:14px;line-height:1.5;color:var(--muted)}
+#strategy-labs details{margin-top:12px;overflow-wrap:anywhere}
+#strategy-labs summary{cursor:pointer;color:var(--ink);font-weight:650;padding:7px 0}
+#strategy-labs .rh-question{margin:14px 0 10px}
+#strategy-labs .rh-question>span{font-size:14px;color:var(--muted)}
+#strategy-labs .rh-question h3{font-size:29px;margin:2px 0}
+#strategy-labs .r-response h3{font-size:18px;margin-bottom:8px}
+#strategy-labs #lab-comparison[data-cards="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+#strategy-labs .lab-navigation{display:flex;justify-content:center;align-items:center;gap:12px;margin:15px 0}
+#strategy-labs .lab-navigation strong{min-width:65px;text-align:center}
+#strategy-labs .lab-reward-calculation,#strategy-labs .lab-kl-note{font-size:14px;line-height:1.5;margin:8px 0 0}
+#strategy-labs .lab-kl-note{color:var(--muted)}
+#strategy-labs label{display:flex;flex-direction:column;gap:7px;font-size:16px;font-weight:650;max-width:700px;margin:15px 0}
+#strategy-labs input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+#strategy-labs #lab-parameter-ticks{display:flex;justify-content:space-between;font-size:13px}
+#strategy-labs #lab-parameter-description{font-size:14px;font-weight:400;color:var(--muted)}
+#strategy-labs #lab-strategy{display:flex;gap:8px;margin:12px 0}
+#strategy-labs #lab-strategy [aria-pressed=true]{background:var(--blue);color:var(--accent-ink);border-color:var(--blue)}
+#strategy-labs .lab-formula{font-size:17px;overflow-x:auto;max-width:100%;margin:12px 0}
+#strategy-labs .lab-formula mjx-container{max-width:none}
+.lab-shortcuts{display:flex;gap:8px;margin:8px 0}
+.lab-shortcuts button{font-size:14px;padding:6px 12px}
+#strategy-labs #lab-response{margin:10px 0}
+#strategy-labs #lab-response .r-response{padding:12px 16px}
+#strategy-labs #lab-response .r-output{height:52px;font-size:34px}
+#strategy-labs #lab-response .r-verdict{min-height:0}
+#strategy-labs #lab-response .r-reward{min-height:0}
+#strategy-labs #lab-usage{margin:16px 0}
+#strategy-labs #lab-usage h4{margin:0 0 8px;font-size:18px}
+#strategy-labs .lab-usage-labels{display:flex;justify-content:space-between;gap:14px;font-size:16px;font-weight:700;margin-bottom:7px}
+#strategy-labs #lab-direct-usage{color:var(--direct-orange)}
+#strategy-labs #lab-scratch-usage{color:var(--blue);text-align:right}
+#strategy-labs .lab-usage-track{height:30px;display:flex;border-radius:7px;overflow:hidden;background:var(--track)}
+#strategy-labs #lab-direct-fill{background:var(--direct-orange);width:0;transition:width .45s ease}
+#strategy-labs #lab-scratch-fill{background:var(--blue);width:0;transition:width .45s ease}
+#strategy-labs #lab-count-caution{font-size:14px;font-weight:650;color:var(--direct-orange);margin:5px 0}
+#strategy-labs #lab-metrics{margin:8px 0 15px}
+#strategy-labs .r-metric strong{font-size:26px}
+#strategy-labs .r-metric small{font-size:13px}
+#strategy-labs .r-chart-heading h3{font-size:18px;margin:0}
+#strategy-labs svg{width:100%;height:300px;display:block}
+#strategy-labs svg text{font-size:12px;fill:var(--muted)}
+#strategy-labs #lab-secondary{margin-top:18px}
+#strategy-labs #lab-findings{min-height:0;margin:15px 0;color:var(--ink);font-size:16px;line-height:1.55}
+#strategy-labs #lab-status{color:var(--red)}
+@media(max-width:640px){
+ #strategy-labs .r-responses,#strategy-labs #lab-comparison[data-cards="3"]{grid-template-columns:1fr}
+ #strategy-labs .lab-navigation{gap:6px}#strategy-labs .lab-navigation button{font-size:13px;padding:8px}
+ #strategy-labs .r-output{font-size:30px}
+ #strategy-labs .lab-usage-labels{font-size:14px}
+ #strategy-labs .r-metric strong{font-size:23px}
+ #strategy-labs .r-chart-heading{flex-direction:column;align-items:start}
+ #strategy-labs .r-legend{flex-wrap:wrap;font-size:12px;gap:6px 12px}
+}
+@media(prefers-reduced-motion:reduce){#strategy-labs #lab-direct-fill,#strategy-labs #lab-scratch-fill{transition:none}}
+#strategy-labs .r-playback,#reward-hacking .r-playback{flex-wrap:wrap}
+.r-playback .lab-shortcuts{margin:0}
+#strategy-labs #lab-response .rh-question h3{font-size:27px;line-height:1.25}
+#strategy-labs #lab-concept-lambda-value{font-size:20px;color:var(--blue)}
+#strategy-labs .r-metric strong{overflow-wrap:anywhere}
+
+#strategy-labs #lab-comparison[data-cards="5"]{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+#strategy-labs .lab-lambda-ticks{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+
+#strategy-labs #lab-kl-comparisons{border-top:1px solid var(--line);margin-top:28px;padding-top:24px}
+#strategy-labs .kl-comparison-question{font-size:22px;line-height:1.4;font-weight:750;margin:8px 0 12px}
+#strategy-labs #kl-comparison-findings{font-size:17px;line-height:1.6;max-width:1000px}
+#strategy-labs .kl-comparison-figure{margin:28px 0 0}
+#strategy-labs .kl-comparison-figure h4{font-size:21px;line-height:1.35;margin:0 0 12px}
+#strategy-labs .kl-comparison-legend{display:flex;flex-wrap:wrap;gap:8px 12px;margin-bottom:12px}
+#strategy-labs .kl-comparison-legend button{display:flex;align-items:center;gap:9px;font-size:15px;padding:8px 12px}
+#strategy-labs .kl-comparison-legend button::before{content:"";display:block;width:24px;height:4px;border-radius:2px;background:var(--coefficient)}
+#strategy-labs .kl-comparison-legend button[aria-pressed=false]{color:var(--muted);text-decoration:line-through}
+#strategy-labs .kl-comparison-legend button[aria-pressed=false]::before{opacity:.35}
+#strategy-labs .kl-comparison-plot{position:relative}
+#strategy-labs svg.kl-comparison-chart{height:400px;width:100%}
+#strategy-labs .kl-comparison-chart circle:focus{outline:none;stroke:var(--ink);stroke-width:2}
+#strategy-labs .kl-comparison-tooltip{position:absolute;z-index:2;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;color:var(--ink);font-size:14px;line-height:1.45;max-width:min(350px,100%);box-sizing:border-box;box-shadow:0 4px 16px #0005}
+@media(max-width:640px){#strategy-labs svg.kl-comparison-chart{height:340px}#strategy-labs .kl-comparison-question{font-size:20px}#strategy-labs .kl-comparison-legend{gap:6px}#strategy-labs .kl-comparison-legend button{font-size:14px;padding:7px 9px}}
+
+/* The training KL comparison always displays all five coefficients. */
+#strategy-labs[data-lab="B"] #lab-secondary-chart{height:400px}
+#strategy-labs[data-lab="B"] #lab-secondary-legend{font-size:14px;flex-wrap:wrap}
+#strategy-labs #lab-secondary-legend [data-selected="true"]{font-weight:800;color:var(--ink)}
+#strategy-labs #lab-secondary-legend [data-selected="true"]::before{border-top-width:4px}
+@media(max-width:640px){#strategy-labs[data-lab="B"] #lab-secondary-chart{height:340px}}
+#strategy-labs #lab-evaluation-interval{display:flex;flex-wrap:wrap;align-items:center;gap:0;margin:12px 0 16px}
+#strategy-labs #lab-evaluation-interval>span{font-size:14px;font-weight:650;margin-right:12px}
+#strategy-labs #lab-evaluation-interval button{font-size:14px;padding:7px 11px;border-radius:0;margin-left:-1px}
+#strategy-labs #lab-evaluation-interval button:first-of-type{border-radius:6px 0 0 6px;margin-left:0}
+#strategy-labs #lab-evaluation-interval button:last-of-type{border-radius:0 6px 6px 0}
+#strategy-labs #lab-evaluation-interval [aria-pressed=true]{background:var(--blue);color:var(--accent-ink);border-color:var(--blue);position:relative;z-index:1}
+@media(max-width:540px){#strategy-labs #lab-evaluation-interval>span{width:100%;margin:0 0 8px}#strategy-labs #lab-evaluation-interval button{font-size:13px;padding:7px 9px}}
+@media(max-width:540px){
+ #strategy-labs #lab-evaluation-interval{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
+ #strategy-labs #lab-evaluation-interval>span{grid-column:1/-1}
+ #strategy-labs #lab-evaluation-interval button{min-width:0;padding:7px 5px;line-height:1.3}
+}

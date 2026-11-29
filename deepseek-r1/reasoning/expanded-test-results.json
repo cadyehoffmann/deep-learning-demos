@@ -1,0 +1,107 @@
+{
+  "suites": [
+    {
+      "suite": "camera-modal-checks",
+      "code": 0,
+      "log": "/private/tmp/deepseek-expanded-clean-camera-modal-checks.log",
+      "note": "Final transform-only camera; sequential rerun with explicit context cleanup passed."
+    },
+    {
+      "suite": "browser-checks",
+      "code": 0,
+      "log": "/private/tmp/deepseek-expanded-browser-checks.log"
+    },
+    {
+      "suite": "animation-checks",
+      "code": 0,
+      "log": "/private/tmp/deepseek-expanded-clean-animation-checks.log",
+      "note": "Final transform-only camera; sequential rerun with explicit context cleanup passed."
+    },
+    {
+      "suite": "sample-layout-checks",
+      "code": 0,
+      "log": "/private/tmp/deepseek-expanded-sample-layout-checks.log"
+    },
+    {
+      "suite": "presentation-checks",
+      "code": 0,
+      "log": "/private/tmp/deepseek-expanded-presentation-checks.log"
+    },
+    {
+      "suite": "usability-checks",
+      "code": 0,
+      "log": "/private/tmp/deepseek-expanded-usability-checks.log"
+    },
+    {
+      "suite": "approved-examples-checks",
+      "code": 0,
+      "log": "/private/tmp/deepseek-expanded-approved-examples-checks.log"
+    },
+    {
+      "suite": "reward-hacking-checks",
+      "code": 0,
+      "log": "/private/tmp/deepseek-expanded-reward-hacking-final.log",
+      "note": "Cross-tab assertion updated from three to five requested KL cards; rerun passed."
+    },
+    {
+      "suite": "cumulative-checks",
+      "code": 0,
+      "log": "/private/tmp/deepseek-expanded-cumulative-checks.log"
+    },
+    {
+      "suite": "reasoning-checks",
+      "code": 0,
+      "log": "/private/tmp/deepseek-expanded-reasoning-checks.log"
+    },
+    {
+      "suite": "refinement-checks",
+      "code": 0,
+      "log": "/private/tmp/deepseek-expanded-refinement-checks.log"
+    },
+    {
+      "suite": "follow-checks",
+      "code": 0,
+      "log": "/private/tmp/deepseek-expanded-follow-checks.log"
+    },
+    {
+      "suite": "four-tabs-checks",
+      "code": 0,
+      "checks": 608,
+      "log": "/private/tmp/deepseek-expanded-four-tabs.log"
+    },
+    {
+      "suite": "expanded-configurations-checks",
+      "code": 0,
+      "checks": 43,
+      "log": "/private/tmp/deepseek-expanded-browser-final.log"
+    }
+  ],
+  "numerical": {
+    "checkpoints": 61,
+    "checkpointEvaluationRows": 72000,
+    "sharedBaseCountedPerRun": true,
+    "independentNewEvaluations": 25000,
+    "newWeightCheckpoints": 25,
+    "strategyMetricSets": 66,
+    "fullTrainingReproductions": 5,
+    "maximumBrowserLogitError": 2.216664064746965e-06
+  },
+  "camera": {
+    "zoomOutMs": 500,
+    "panMs": 600,
+    "zoomInMs": 650,
+    "totalMs": 1750,
+    "overviewFraction": [
+      0.5,
+      0.65
+    ],
+    "restingViewports": [
+      "1440x900/G4",
+      "1366x768/G14",
+      "1024x700/G32",
+      "390x844/G4",
+      "320x900/G32"
+    ]
+  },
+  "cleanup": "Concurrent repeat runners stalled during Browser.close after all assertions. They were interrupted; explicit context cleanup and sequential final reruns exited successfully."
+}

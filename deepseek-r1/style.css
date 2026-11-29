@@ -231,3 +231,97 @@ button.primary{background:var(--blue);color:var(--accent-ink)}button.primary:hov
 @media(max-width:1050px){#round-view #verifier{grid-template-rows:30px 54px 56px 54px;height:238px}}
 @media(max-width:480px){#round-view #verifier{grid-template-rows:30px 78px 108px 78px;height:338px}#round-view .sampling-heading p{font-size:16px}}
 @media(max-width:360px){#round-view #verifier{grid-template-rows:30px 104px 108px 78px;height:364px}}
+/* The walkthrough exposes four stages while retaining the engine's original replay state. */
+#round-view .round-heading{flex-wrap:wrap;align-items:center}
+#round-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#round-controls #walk-step{font-size:15px;min-width:78px;font-variant-numeric:tabular-nums;color:var(--blue);margin-left:5px}
+#walk-stages{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0;margin:14px 0 8px;counter-reset:walk}
+#walk-stages li{counter-increment:walk;border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-size:14px;line-height:1.4;color:var(--muted)}
+#walk-stages li::before{content:counter(walk) ' · ';font-weight:750}
+#walk-stages li.active{color:var(--ink);background:var(--panel-raised);border-color:var(--blue)}
+#relative .scratchpad-key{font-size:13px;line-height:1.5;margin:8px 0;color:var(--muted)}
+#policy-bars .candidate{grid-template-rows:auto 44px;column-gap:18px;row-gap:0;min-height:0;padding-block:7px}
+#policy-bars .answer{grid-column:1;grid-row:1/3}
+#policy-bars .answer>span{font-size:14px;color:var(--ink);font-weight:600}
+#policy-bars .track{grid-column:2;grid-row:1}
+#policy-bars .probability-summary{grid-column:3;grid-row:1/3}
+#policy-bars .sample-strip{grid-column:2;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:24px 20px;align-items:center;column-gap:8px;height:44px;min-width:0}
+#policy-bars .sample-count{flex:none;font-size:12px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+#policy-bars .sample-indicators{display:flex;gap:3px;align-items:center;min-width:0;height:24px;overflow-x:auto;scrollbar-width:thin}
+#policy-bars .sample-indicator{display:block;flex:0 0 7px;width:7px;height:17px;border-radius:3px;background:var(--green)}
+#policy-bars .sample-indicator[data-correctness="incorrect"]{background:var(--red)}
+@media(max-width:760px){
+ #policy-bars .candidate{grid-template-rows:30px auto 44px;column-gap:10px;row-gap:2px}
+ #policy-bars .answer{grid-column:1/-1;grid-row:1;align-self:start}
+ #policy-bars .track{grid-column:1;grid-row:2}
+ #policy-bars .probability-summary{grid-column:2;grid-row:2}
+ #policy-bars .sample-strip{grid-column:1/-1;grid-row:3}
+ #policy-bars .sample-indicators{gap:2px}
+ #policy-bars .sample-indicator{flex-basis:5px;width:5px}
+}
+@media(max-width:760px){#walk-stages{grid-template-columns:repeat(2,minmax(0,1fr))}#round-controls{width:100%}#round-controls button{min-width:0;font-size:14px;padding:8px 10px}#round-controls #walk-step{margin-left:0}}
+
+#relative .scratchpad-key{margin:4px 0;line-height:1.4}
+
+#relative.walkthrough-open #training-status{min-height:3em}
+@media(max-width:760px){#relative.walkthrough-open #training-status{min-height:7.5em}}
+/* Keep the initial probability panel compact after adding the scratchpad definition. */
+#policy-bars .candidate{padding-block:4px}
+#relative .training-panel>.question h3{line-height:1.2}
+#relative .training-panel>#training-status{margin-top:8px}
+
+#policy-bars .sample-indicators{grid-column:1;grid-row:1}
+#policy-bars .sample-count{grid-column:2;grid-row:1}
+#policy-bars .sample-new-count{grid-column:2;grid-row:2;font-size:12px;font-weight:650;color:var(--ink);white-space:nowrap}
+#policy-bars .sample-scale{grid-column:1;grid-row:2;color:var(--muted);font-size:11px;line-height:1.1}
+#policy-bars .sample-indicator.historical{opacity:.45}
+#policy-bars .sample-indicator.current-sample{outline:1px solid var(--ink);outline-offset:-1px}
+#policy-bars .current-sample+.historical{margin-left:4px}
+/* Leave room above each track for its whale, clear of the preceding sample row. */
+@media(min-width:761px){
+ #policy-bars .candidate{grid-template-rows:20px 30px;padding-top:22px;padding-bottom:0}
+ #policy-bars .sample-strip{height:30px;grid-template-rows:18px 12px}
+ #policy-bars .sample-indicators{height:18px}
+ #policy-bars .policy-whale{bottom:calc(100% + 1px)}
+}
+
+#policy-bars .sample-indicators{padding-top:4px;height:24px}
+#policy-bars .sample-history{display:block;flex:none;height:17px;opacity:.45;background:repeating-linear-gradient(to right,var(--green) 0 7px,transparent 7px 10px);border-radius:2px}
+#policy-bars .sample-history[data-correctness="incorrect"]{background:repeating-linear-gradient(to right,var(--red) 0 7px,transparent 7px 10px)}
+#policy-bars .current-sample+.sample-history{margin-left:5px}
+#round-view .round-heading{position:sticky;top:0;z-index:10;background:var(--bg);padding:10px 12px;border:1px solid var(--line);border-radius:8px}
+#round-view #sampling-heading,#round-view #verifier,#round-view #comparison-node,#round-view #update-node{scroll-margin-top:110px}
+@media(max-width:760px){#round-view #sampling-heading,#round-view #verifier,#round-view #comparison-node,#round-view #update-node{scroll-margin-top:160px}}
+
+#policy-bars .sample-indicators{transform:translateY(4px)}
+/* Reserve the longest percentage-point label so batch updates cannot move the page. */
+@media(max-width:760px){
+ #policy-bars .candidate{grid-template-rows:24px 74px 44px}
+ #policy-bars .probability-summary{height:74px;min-height:74px}
+}
+
+/* One bounded sticky toolbar: controls and current-stage context travel together. */
+#round-view .walk-toolbar{position:sticky;top:0;z-index:10;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+#round-view .walk-toolbar .round-heading{position:static;padding:0;border:0;background:transparent}
+#round-view .walk-toolbar #walk-stages{margin:8px 0 0;gap:6px}
+#round-view .walk-toolbar #walk-stages li{padding:5px 8px;font-size:13px;line-height:1.35}
+#round-view .response-choice small{color:var(--blue);font-weight:700}
+#relative .policy-intro{line-height:1.4;margin-bottom:4px}
+#relative .bar-key{margin-block:7px}
+@media(max-width:760px){
+ #round-view .walk-toolbar{padding:8px}
+ #round-view .walk-toolbar .round-heading{display:grid;grid-template-columns:.8fr .9fr .75fr 1.4fr;gap:6px}
+ #round-view .walk-toolbar #round-label{grid-column:1/4;grid-row:1;font-size:17px;line-height:1.3}
+ #round-view .walk-toolbar #round-controls{display:contents}
+ #round-view .walk-toolbar #walk-step{grid-column:4/5;grid-row:1;text-align:right;min-width:0;font-size:13px;margin:0}
+ #round-view .walk-toolbar #round-controls button{grid-row:2;padding:6px 5px;font-size:12px;white-space:nowrap}
+ #round-view .walk-toolbar #walk-stages{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:7px}
+ #round-view .walk-toolbar #walk-stages li{padding:4px 6px;font-size:12px;line-height:1.25}
+}
+/* Transform only the computational flow. Layout height and sticky toolbar stay stable. */
+#round-view #flow-space{transform-origin:top center;will-change:transform;overflow:visible}
+
+/* Fixed learning rate shares the existing parameter row without adding a control. */
+#relative .parameters{flex-wrap:wrap}
+#relative .fixed-learning-rate{font-size:14px;line-height:1.4;white-space:nowrap;align-self:flex-start}
+#relative #learning-rate-value{color:var(--blue)}

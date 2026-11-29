@@ -1,0 +1,83 @@
+{
+  "suites": [
+    {
+      "suite": "synchronized-kl-camera-checks",
+      "code": 0
+    },
+    {
+      "suite": "camera-modal-checks",
+      "code": 0
+    },
+    {
+      "suite": "kl-comparison-checks",
+      "code": 0
+    },
+    {
+      "suite": "four-tabs-checks",
+      "code": 0
+    },
+    {
+      "suite": "browser-checks",
+      "code": 0
+    }
+  ],
+  "checks": {
+    "synchronized": 349,
+    "cameraModal": 139,
+    "fullComparison": 137,
+    "fourTabs": 608,
+    "numerical": 22,
+    "functional": 62
+  },
+  "cameraCases": [
+    {
+      "width": 1440,
+      "height": 1200,
+      "group": 4,
+      "stationary": true,
+      "before": {
+        "scroll": 955,
+        "scale": 1,
+        "offset": 0,
+        "fit": true
+      }
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "group": 4,
+      "stationary": true,
+      "before": {
+        "scroll": 955,
+        "scale": 1,
+        "offset": 0,
+        "fit": true
+      }
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "group": 4,
+      "stationary": false,
+      "before": {
+        "scroll": 965,
+        "scale": 1,
+        "offset": 0,
+        "fit": false
+      }
+    },
+    {
+      "width": 1024,
+      "height": 700,
+      "group": 14,
+      "stationary": false,
+      "before": {
+        "scroll": 1172,
+        "scale": 1,
+        "offset": 0,
+        "fit": false
+      }
+    }
+  ],
+  "unchangedExperimentalAssets": 199
+}

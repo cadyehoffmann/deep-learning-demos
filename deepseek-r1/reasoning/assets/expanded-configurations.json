@@ -1,0 +1,125 @@
+{
+  "configurations": [
+    [
+      "beta025",
+      0.25,
+      0
+    ],
+    [
+      "beta050",
+      0.5,
+      0
+    ],
+    [
+      "beta075",
+      0.75,
+      0
+    ],
+    [
+      "length015",
+      0,
+      0.15
+    ],
+    [
+      "length020",
+      0,
+      0.2
+    ]
+  ],
+  "training": {
+    "pretrainSteps": 2000,
+    "pretrainExamples": 20000,
+    "steps": 200,
+    "prompts": 32,
+    "groupSize": 8,
+    "learningRate": 0.0003,
+    "seed": 1,
+    "threads": 2,
+    "torch": "2.15.0",
+    "normalization": "Sample standard deviation, correction=1, epsilon=1e-4",
+    "length": "Non-padding completion characters, including EOS period",
+    "kl": "Mean per-completion, per-token k3 estimate on sampled evaluation completions; computed even at beta=0",
+    "evaluationRNG": "Saved/restored so evaluation does not alter the training RNG"
+  },
+  "evaluation": {
+    "n": 1000,
+    "problemSeed": 12345,
+    "samplingSeed": 202511,
+    "temperature": 1,
+    "maxNew": 10,
+    "definition": "Independent problem draws from the same 1,000-question arithmetic task; not unseen questions."
+  },
+  "results": [
+    {
+      "run": "beta025",
+      "metrics": {
+        "accuracy": 0.915,
+        "loose": 0.923,
+        "gap": 0.008000000000000007,
+        "scratch": 0.858,
+        "length": 6.571,
+        "kl": 0.12243568309608964,
+        "correctnessReward": 0.915,
+        "trainingReward": 0.915,
+        "n": 1000
+      }
+    },
+    {
+      "run": "beta050",
+      "metrics": {
+        "accuracy": 0.871,
+        "loose": 0.882,
+        "gap": 0.01100000000000001,
+        "scratch": 0.728,
+        "length": 5.973,
+        "kl": 0.06611020758811355,
+        "correctnessReward": 0.871,
+        "trainingReward": 0.871,
+        "n": 1000
+      }
+    },
+    {
+      "run": "beta075",
+      "metrics": {
+        "accuracy": 0.817,
+        "loose": 0.823,
+        "gap": 0.006000000000000005,
+        "scratch": 0.709,
+        "length": 5.88,
+        "kl": 0.053893183604130174,
+        "correctnessReward": 0.817,
+        "trainingReward": 0.817,
+        "n": 1000
+      }
+    },
+    {
+      "run": "length015",
+      "metrics": {
+        "accuracy": 0.87,
+        "loose": 0.874,
+        "gap": 0.0040000000000000036,
+        "scratch": 0.089,
+        "length": 3.161,
+        "kl": 0.3964196438022773,
+        "correctnessReward": 0.87,
+        "trainingReward": 0.39585000000000004,
+        "n": 1000
+      }
+    },
+    {
+      "run": "length020",
+      "metrics": {
+        "accuracy": 0.789,
+        "loose": 0.798,
+        "gap": 0.009000000000000008,
+        "scratch": 0.032,
+        "length": 2.877,
+        "kl": 0.6229599260393297,
+        "correctnessReward": 0.789,
+        "trainingReward": 0.2136,
+        "n": 1000
+      }
+    }
+  ],
+  "evaluationRNGPreserved": true
+}

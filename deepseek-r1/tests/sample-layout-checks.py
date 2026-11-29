@@ -33,13 +33,12 @@ def run():
                     page.locator('#reset').click()
                     page.locator('#group').evaluate('(e,g)=>e.value=g',group)
                     page.locator('#group').dispatch_event('change')
-                    page.locator('#watch').evaluate('(e)=>{e.click();document.getElementById("play").click()}')
+                    page.locator('#watch').evaluate('(e)=>e.click()')
                     before=page.locator('#responses').evaluate('(e)=>Array.from(e.children).map(c=>[c.offsetLeft,c.offsetTop,c.offsetWidth,c.offsetHeight])')
                     for _ in range(3):page.locator('#next').click()
                     page.wait_for_timeout(60)
-                    assert page.evaluate("document.querySelectorAll('#connections path[data-role=reward][marker-end]').length===1"),(width,group,'Reward collection must point into group comparison')
-                    page.locator('#next').click()
-                    page.wait_for_timeout(120)
+                    assert page.evaluate("document.querySelectorAll('#connections path[data-role=statistics][marker-end]').length===1"),(width,group,'Reward collection must point into group comparison')
+                    page.wait_for_timeout(300)
                     boxes=page.locator('#responses').evaluate('(e)=>Array.from(e.children).map(c=>[c.offsetLeft,c.offsetTop,c.offsetWidth,c.offsetHeight])')
                     assert boxes==before, (width,group,'Card positions changed during the round')
                     assert len(boxes)==group
@@ -54,28 +53,28 @@ def run():
                     if group>8:
                         assert all(t in ['↑ Encourage','↓ Discourage','No relative learning signal'] for t in page.locator('.advantage-cue').all_text_contents())
                     # Connectors may touch card edges, but no sampled line may cross their interiors.
-                    assert page.evaluate('''()=>{const svg=document.getElementById('connections'),base=svg.getBoundingClientRect(),cards=Array.from(document.querySelectorAll('.response-row')).map(e=>e.getBoundingClientRect());return Array.from(svg.querySelectorAll('path.connection')).every(path=>{const n=Math.ceil(path.getTotalLength()/3);for(let i=1;i<n;i++){const q=path.getPointAtLength(path.getTotalLength()*i/n),x=q.x+base.left,y=q.y+base.top;if(cards.some(r=>x>r.left+2&&x<r.right-2&&y>r.top+2&&y<r.bottom-2))return false;}return true;});}'''),(width,group,'Connector enters a card')
+                    assert page.evaluate('''()=>{const svg=document.getElementById('connections'),base=svg.getBoundingClientRect(),cards=Array.from(document.querySelectorAll('.response-row')).map(e=>e.getBoundingClientRect());return Array.from(svg.querySelectorAll('path.connection')).every(path=>{const n=Math.ceil(path.getTotalLength()/3);for(let i=1;i<n;i++){const q=path.getPointAtLength(path.getTotalLength()*i/n),x=q.x*deepseek.camera.scale+base.left,y=q.y*deepseek.camera.scale+base.top;if(cards.some(r=>x>r.left+2&&x<r.right-2&&y>r.top+2&&y<r.bottom-2))return false;}return true;});}'''),(width,group,'Connector enters a card')
                     assert page.evaluate("document.querySelectorAll('#connections path[data-role=advantage][marker-end]').length===deepseek.training.current.params.group"),(width,group,'Advantages must point back into every response')
                     # The advantage return uses a side rail to bypass the now-separate verifier box.
-                    assert page.evaluate("""()=>{const svg=document.getElementById('connections'),base=svg.getBoundingClientRect(),v=document.getElementById('verifier').getBoundingClientRect();return [...svg.querySelectorAll('path[data-role=advantage]')].every(p=>{for(let d=2;d<p.getTotalLength()-2;d+=3){const q=p.getPointAtLength(d),x=q.x+base.left,y=q.y+base.top;if(x>v.left+2&&x<v.right-2&&y>v.top+2&&y<v.bottom-2)return false;}return true;});}"""),(width,group,'Advantages cross the verifier explanation')
+                    assert page.evaluate("""()=>{const svg=document.getElementById('connections'),base=svg.getBoundingClientRect(),v=document.getElementById('verifier').getBoundingClientRect();return [...svg.querySelectorAll('path[data-role=advantage]')].every(p=>{for(let d=2;d<p.getTotalLength()-2;d+=3){const q=p.getPointAtLength(d),x=q.x*deepseek.camera.scale+base.left,y=q.y*deepseek.camera.scale+base.top;if(x>v.left+2&&x<v.right-2&&y>v.top+2&&y<v.bottom-2)return false;}return true;});}"""),(width,group,'Advantages cross the verifier explanation')
                     assert page.locator('#connections .connection.active').first.evaluate('(e)=>parseFloat(getComputedStyle(e).strokeWidth)>=2.5'), 'Connectors lack emphasis'
                     # Reconfiguring a disabled input cannot change the captured round's geometry.
                     page.locator('#group').evaluate('(e)=>e.value=2')
                     page.locator('#group').dispatch_event('change')
                     assert page.locator('#responses').evaluate('(e)=>Array.from(e.children).map(c=>[c.offsetLeft,c.offsetTop,c.offsetWidth,c.offsetHeight])')==boxes
-                    page.locator('#next').click();page.locator('#next').click()
+                    page.locator('#next').click()
                     page.wait_for_function('deepseek.activity==="idle"')
                     assert page.evaluate('deepseek.training.history.length===1')
-                    assert page.evaluate("""()=>{const svg=document.getElementById('connections'),base=svg.getBoundingClientRect(),path=svg.querySelector('.feedback-path'),boxes=[...document.querySelectorAll('.response-row,#comparison-node,#question-node,#update-node')].map(e=>e.getBoundingClientRect());for(let d=2;d<path.getTotalLength()-2;d+=3){const q=path.getPointAtLength(d),x=q.x+base.left,y=q.y+base.top;if(boxes.some(r=>x>r.left+2&&x<r.right-2&&y>r.top+2&&y<r.bottom-2))return false;}return true;}"""),(width,group,'Repeat connector crosses a box')
+                    assert page.evaluate("""()=>{const svg=document.getElementById('connections'),base=svg.getBoundingClientRect(),path=svg.querySelector('.feedback-path'),boxes=[...document.querySelectorAll('.response-row,#comparison-node,#question-node,#update-node')].map(e=>e.getBoundingClientRect());for(let d=2;d<path.getTotalLength()-2;d+=3){const q=path.getPointAtLength(d),x=q.x*deepseek.camera.scale+base.left,y=q.y*deepseek.camera.scale+base.top;if(boxes.some(r=>x>r.left+2&&x<r.right-2&&y>r.top+2&&y<r.bottom-2))return false;}return true;}"""),(width,group,'Repeat connector crosses a box')
                     if (width,group) in [(1440,8),(1440,14),(1440,32),(390,14)]:
                         page.locator('#responses').screenshot(path=f'/private/tmp/deepseek-grid-{width}-{group}.png')
                     results.append({'width':width,'group':group,'rows':row_sizes,'card_width':boxes[0][2],'card_height':boxes[0][3]})
             page.set_viewport_size({'width':1440,'height':1000})
             page.locator('#reset').click()
             page.locator('#group').evaluate('(e)=>e.value=32');page.locator('#group').dispatch_event('change')
-            page.locator('#watch').evaluate('(e)=>{e.click();document.getElementById("play").click()}')
+            page.locator('#watch').evaluate('(e)=>e.click()')
             page.evaluate('deepseek.training.configure({example:"correct"})')
-            for _ in range(4):page.locator('#next').click()
+            for _ in range(3):page.locator('#next').click()
             assert page.locator('.advantage-cue').all_text_contents()==['No relative learning signal']*32
             assert page.locator('.advantage-cue').evaluate_all('(es)=>es.every(e=>e.scrollHeight<=e.clientHeight+2)'), 'Compact zero-advantage cue overflow'
             page.locator('#reset').click()

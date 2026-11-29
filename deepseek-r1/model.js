@@ -2,8 +2,8 @@
 export const CANDIDATES = Object.freeze([
   {text:'17', label:'Direct · 17', color:'#227a67'},
   {text:'16', label:'Direct · 16', color:'#c45b54'},
-  {text:'3 + 8 = 11; 11 + 6 = 17', label:'With working · 17', color:'#426ec4'},
-  {text:'3 + 8 = 11; 11 + 6 = 18', label:'With working · 18', color:'#aa6dba'}
+  {text:'3 + 8 = 11; 11 + 6 = 17', label:'Scratchpad · 17', color:'#426ec4'},
+  {text:'3 + 8 = 11; 11 + 6 = 18', label:'Scratchpad · 18', color:'#aa6dba'}
 ].map(Object.freeze));
 export const INITIAL = Object.freeze([0,0,0,0]);
 export const DEFAULTS = Object.freeze({group:4, rate:0.65, beta:0.04, example:'sample'});

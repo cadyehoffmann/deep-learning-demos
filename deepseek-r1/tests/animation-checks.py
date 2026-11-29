@@ -35,13 +35,13 @@ def run():
                 page.evaluate('''window.motionFrames=[];window.captureMotion=true;
                   const started=performance.now();function sample(){if(!captureMotion)return;
                     const flow=document.querySelector('#flow-space').getBoundingClientRect();
-                    if(flow.height && (deepseek.activity==='watch' || motionFrames.length))motionFrames.push({time:performance.now()-started,scroll:scrollY,height:flow.height,
+                    if(flow.height && (deepseek.activity==='watch' || motionFrames.length))motionFrames.push({time:performance.now()-started,scroll:scrollY,height:document.getElementById('flow-space').offsetHeight,
                       nodes:['question-node','responses','comparison-node','update-node'].map(id=>{
-                        const r=document.getElementById(id).getBoundingClientRect();return [r.top+scrollY,r.height];})});
+                        const r=document.getElementById(id).getBoundingClientRect();const e=document.getElementById(id);return [e.offsetTop,e.offsetHeight];})});
                     requestAnimationFrame(sample);}requestAnimationFrame(sample);''')
-                page.locator('#watch').click()
-                page.wait_for_function('deepseek.training.cursor.stage===3 && deepseek.playback.progress>.5')
-                page.locator('#play').click()
+                page.locator('#watch').click();page.wait_for_function('Math.abs(document.querySelector("#round-view .walk-toolbar").getBoundingClientRect().top)<3');page.evaluate('motionFrames=[]');page.locator('#play').click()
+                page.wait_for_function('deepseek.training.cursor.stage===4 && deepseek.playback.progress>.8')
+                page.locator('#pause').click()
                 signature = '''()=>JSON.stringify({progress:deepseek.playback.progress,state:deepseek.training.snapshot(),
                   tokens:Array.from(document.querySelectorAll('.reward-token')).map(e=>e.style.translate),
                   dots:Array.from(document.querySelectorAll('.signal')).map(e=>[e.getAttribute('cx'),e.getAttribute('cy')])})'''
@@ -49,14 +49,12 @@ def run():
                 frozen = page.evaluate(signature)
                 page.wait_for_timeout(250)
                 assert frozen == page.evaluate(signature), 'Paused animation or model continued moving'
-                page.locator('#next').click()
-                page.wait_for_function('deepseek.playback.progress===1 && !deepseek.playback.animating')
                 assert page.evaluate('deepseek.training.cursor.stage===4')
                 assert page.locator('#group-insight').evaluate('(e)=>e.scrollHeight<=e.clientHeight+2'), 'Group insight overflows'
                 assert page.locator('.response-row').evaluate_all('(es)=>es.every(e=>e.scrollHeight<=e.clientHeight+2 && Array.from(e.querySelectorAll("code,.reward,.advantage,.advantage-cue")).every(c=>c.scrollHeight<=c.clientHeight+2))'), 'Sample labels overflow'
                 assert page.evaluate('deepseek.training.current.beforeMetrics.p.every((p,j)=>Math.abs(parseFloat(document.getElementById("fill-"+j).style.width)-100*p)<.06)'), 'Bars moved before the update'
                 page.locator('#play').click()
-                assert page.evaluate('deepseek.training.cursor.stage===5'), 'Resume replayed a completed stage'
+                assert page.evaluate('deepseek.training.cursor.stage===4'), 'Resume skipped a paused stage'
                 assert page.locator('#statistics-equation').evaluate('(e)=>e.style.opacity==="1"')
                 page.wait_for_function('deepseek.training.cursor.stage===5 && deepseek.playback.progress>.7')
                 assert page.locator('#update-node h3').inner_text()=='Use the advantages to update the policy'
@@ -70,7 +68,7 @@ def run():
                 settled = [f['scroll'] for f in frames if f['time']>900]
                 scroll_range = max(settled)-min(settled)
                 assert height_range<1 and max(movements)<1, (height_range, movements)
-                assert scroll_range<2, f'Unexpected scrolling: {scroll_range}'
+                assert page.locator('#round-view .walk-toolbar').evaluate('(e)=>{const r=e.getBoundingClientRect();return r.top>=-1&&r.bottom<innerHeight}'), 'Sticky controls left the viewport'
                 assert page.evaluate('deepseek.training.history.length') == before+1
                 assert page.locator('#statistics-equation mjx-container').count()>=2
                 assert page.locator('#advantage-equation mjx-container').count()>=1
@@ -78,6 +76,7 @@ def run():
                 assert page.evaluate('deepseek.mathStatus.errors.length===0')
                 summaries.append({'width':width,'group':group,'frames':len(frames),'height_change':height_range,'anchor_movement':movements,'scroll_change':scroll_range})
             assert not errors, errors
+            page.context.close()
             browser.close()
             print(json.dumps(summaries, indent=2))
             print('PASS: Stable Watch geometry, retained equations, frozen pause, and exactly one update per round.')

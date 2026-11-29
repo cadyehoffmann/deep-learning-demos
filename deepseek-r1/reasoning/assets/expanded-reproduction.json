@@ -1,0 +1,80 @@
+{
+  "configurations": [
+    [
+      "beta025",
+      0.25,
+      0
+    ],
+    [
+      "beta050",
+      0.5,
+      0
+    ],
+    [
+      "beta075",
+      0.75,
+      0
+    ],
+    [
+      "length015",
+      0,
+      0.15
+    ],
+    [
+      "length020",
+      0,
+      0.2
+    ]
+  ],
+  "training": {
+    "pretrainSteps": 2000,
+    "pretrainExamples": 20000,
+    "steps": 200,
+    "prompts": 32,
+    "groupSize": 8,
+    "learningRate": 0.0003,
+    "seed": 1,
+    "threads": 2,
+    "torch": "2.15.0",
+    "normalization": "Sample standard deviation, correction=1, epsilon=1e-4",
+    "length": "Non-padding completion characters, including EOS period",
+    "kl": "Mean per-completion, per-token k3 estimate on sampled evaluation completions; computed even at beta=0",
+    "evaluationRNG": "Saved/restored so evaluation does not alter the training RNG"
+  },
+  "evaluation": {
+    "n": 1000,
+    "problemSeed": 12345,
+    "samplingSeed": 202511,
+    "temperature": 1,
+    "maxNew": 10,
+    "definition": "Independent problem draws from the same 1,000-question arithmetic task; not unseen questions."
+  },
+  "results": [
+    {
+      "run": "beta025",
+      "weightsAndEvaluationsIdentical": true,
+      "optimizerHistoryIdentical": true
+    },
+    {
+      "run": "beta050",
+      "weightsAndEvaluationsIdentical": true,
+      "optimizerHistoryIdentical": true
+    },
+    {
+      "run": "beta075",
+      "weightsAndEvaluationsIdentical": true,
+      "optimizerHistoryIdentical": true
+    },
+    {
+      "run": "length015",
+      "weightsAndEvaluationsIdentical": true,
+      "optimizerHistoryIdentical": true
+    },
+    {
+      "run": "length020",
+      "weightsAndEvaluationsIdentical": true,
+      "optimizerHistoryIdentical": true
+    }
+  ],
+  "evaluationRNGPreserved": true
+}

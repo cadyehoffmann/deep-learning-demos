@@ -1,0 +1,60 @@
+{
+  "suites": [
+    {
+      "suite": "camera-rate-checks",
+      "code": 0
+    },
+    {
+      "suite": "camera-modal-checks",
+      "code": 0
+    },
+    {
+      "suite": "browser-checks",
+      "code": 0
+    },
+    {
+      "suite": "animation-checks",
+      "code": 0
+    },
+    {
+      "suite": "usability-checks",
+      "code": 0
+    },
+    {
+      "suite": "expanded-configurations-checks",
+      "code": 0
+    },
+    {
+      "suite": "four-tabs-checks",
+      "code": 0
+    }
+  ],
+  "finalCalibratedSuites": [
+    {
+      "suite": "camera-rate-checks",
+      "code": 0
+    },
+    {
+      "suite": "camera-modal-checks",
+      "code": 0
+    }
+  ],
+  "targetedChecks": 33,
+  "minimumObservedScale": {
+    "1": 1,
+    "2": 0.692,
+    "3": 0.6679268867924528,
+    "4": 0.6679268867924528
+  },
+  "unchangedExperimentalAssets": 199,
+  "unchangedReturnLoop": true,
+  "learningRates": {
+    "demo1": 0.3,
+    "reinforcementLearning": 0.0003,
+    "pretraining": 0.001
+  },
+  "homeworkSourceCells": {
+    "pretraining": 11,
+    "reinforcementLearning": 17
+  }
+}
