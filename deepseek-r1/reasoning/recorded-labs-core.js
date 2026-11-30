@@ -74,7 +74,9 @@ export async function focusTrainingPlayback(toolbar){
 }
 
 // Endpoint shortcuts reflect measured checkpoint state, never the last clicked button.
-export function selectTrainingEndpoints(before,after,step,position,playing,finalStep){
+export function selectTrainingEndpoints(before,after,step,position,playing,finalStep,started=true){
+ // The initial display is checkpoint zero, independent of a stale presentation cursor.
+ if(!started){step=0;position=0;}
  before.setAttribute('aria-pressed',String(!playing&&step===0&&position===0));
  after.setAttribute('aria-pressed',String(!playing&&step===finalStep&&position===finalStep));
 }

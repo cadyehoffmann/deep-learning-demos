@@ -19,6 +19,7 @@ try:
     page.locator('[data-experiment='+tab+']').click();page.wait_for_function('!reasoningDemo.state.busy');prefix='rh' if tab=='D' else 'lab';controller='rewardHacking' if tab=='D' else 'strategyLabs';label=f'{width} {tab}'
     def selected():return [page.locator('#'+prefix+'-'+x).get_attribute('aria-pressed')=='true' for x in ['before','after']]
     def idle():page.wait_for_function('!'+controller+'.state.busy')
+    check('Fresh tab entry highlights Before '+label,selected()==[True,False]);check('Fresh entry uses selected styling '+label,page.locator('#'+prefix+'-before').evaluate("e=>getComputedStyle(e).backgroundColor===getComputedStyle(document.querySelector('#reasoning .evaluation-interval [aria-pressed=true]')).backgroundColor"))
     page.locator('#'+prefix+'-reset').click();check('Initial/reset highlights Before '+label,selected()==[True,False])
     page.locator('#'+prefix+'-play').click();check('Starting playback clears both '+label,selected()==[False,False]);page.wait_for_function(controller+'.motion.value>12');page.locator('#'+prefix+'-pause').click();idle();check('Intermediate pause selects neither '+label,selected()==[False,False])
     page.locator('#'+prefix+'-play').click();page.wait_for_function(controller+'.motion.running&&'+controller+'.motion.last>0');check('Resume selects neither '+label,selected()==[False,False]);page.evaluate('c=>{const m=window[c].motion;m.tick(m.last+m.remaining+1)}',controller);check('Automatic completion highlights After '+label,selected()==[False,True] and page.evaluate(controller+'.frame.step')==200)
@@ -33,7 +34,7 @@ try:
     if tab in 'BC':
      page.locator('#lab-parameter').evaluate('(e)=>e.value=e.max');page.locator('#lab-parameter').dispatch_event('input');idle();check('Parameter change restores Before '+label,selected()==[True,False])
     if tab=='D':
-     page.locator('[data-rh-verifier=strict]').click();idle()
+     page.locator('[data-rh-verifier=strict]').click();idle();check('Strict verifier initial state highlights Before '+label,selected()==[True,False])
      for verifier,widths in [('loose',[3.5,2.8]),('strict',[7,4]),('loose',[3.5,2.8])]:
       page.locator('[data-rh-verifier='+verifier+']').click();idle();check('Verifier change restores Before '+label+verifier,selected()==[True,False]);page.locator('#rh-after').click();idle()
       lines=page.locator('#rh-chart polyline');check('Verifier-specific widths '+label+verifier,lines.evaluate_all('(es)=>es.map(e=>Number(e.style.strokeWidth))')==widths)
