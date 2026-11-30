@@ -1,0 +1,56 @@
+"""Five-stage autoplay, restored-form defaults and source-exact B/C accuracy comparisons."""
+import functools,hashlib,http.server,json,threading
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+ROOT=Path(__file__).resolve().parents[1];A=ROOT/'reasoning/assets';records=json.loads((A/'all-checkpoints.json').read_text());checks=0
+CONFIGS={'B':['strict','beta025','beta050','beta075','beta1'],'C':['strict','length005','length01','length015','length020']};COLORS=['#BAE6FD','#38BDF8','#5271FF','#A78BFA','#D946EF']
+class H(http.server.SimpleHTTPRequestHandler):
+ def log_message(self,*a):pass
+server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=str(ROOT)));threading.Thread(target=server.serve_forever,daemon=True).start();base=f'http://127.0.0.1:{server.server_port}'
+def check(name,ok):
+ global checks
+ assert ok,name
+ checks+=1;print('PASS',name,flush=True)
+try:
+ with sync_playwright() as p:
+  b=p.chromium.launch(channel='chrome');ctx=b.new_context(viewport={'width':1440,'height':1000},record_video_dir='/private/tmp/auto-compare-video');page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+  # Inspect the actual deployed page and source, without changing it.
+  page.goto('https://cadyehoffmann.github.io/deep-learning-demos/deepseek-r1/?defaults-audit=1');page.wait_for_function('window.deepseek');deployed=page.evaluate('({group:document.getElementById("group").value,beta:document.getElementById("beta").value,config:deepseek.training.config,storage:Object.keys(localStorage)})');check('Deployed fresh defaults agree with source',deployed['group']=='4' and deployed['beta']=='0.04');live=page.request.get('https://cadyehoffmann.github.io/deep-learning-demos/deepseek-r1/app.js?defaults-audit=1').text();check('Deployed implementation still has the explicit Step 4 stop','holdStages:[5]' in live);Path('/private/tmp/deepseek-defaults-deployed.json').write_text(json.dumps(deployed,indent=2))
+  page.goto(base);page.wait_for_function('window.deepseek')
+  def defaults():return page.evaluate('document.getElementById("group").value==="4"&&document.getElementById("beta").value==="0.04"&&deepseek.training.config.group===4&&deepseek.training.config.beta===.04&&document.getElementById("group-value").textContent==="4"&&document.getElementById("beta-value").textContent==="0.04"')
+  def parameter(id,value):page.locator('#'+id).evaluate('(e,v)=>e.value=v',value);page.locator('#'+id).dispatch_event('input');page.locator('#'+id).dispatch_event('change')
+  def wait():page.wait_for_function('!deepseek.playback.animating')
+  def snapshot():return page.evaluate('JSON.stringify(deepseek.training.snapshot())')
+  check('Local defaults are explicit',defaults());parameter('group',14);parameter('beta',.75);check('Sliders remain editable',page.evaluate('deepseek.training.config.group===14&&deepseek.training.config.beta===.75'));page.locator('#reset').click();check('Within-page Reset retains chosen parameters',page.locator('#group').input_value()=='14' and page.locator('#beta').input_value()=='0.75');page.reload();page.wait_for_function('window.deepseek');check('Reload consistently restores defaults',defaults())
+  restored=ctx.new_page();restored.add_init_script('document.addEventListener("DOMContentLoaded",()=>{document.getElementById("group").value=18;document.getElementById("beta").value=2;window.simulatedRestoration=true;})');restored.goto(base);restored.wait_for_function('window.deepseek&&window.simulatedRestoration');check('Initialization overrides late restored form values',restored.evaluate('document.getElementById("group").value==="4"&&document.getElementById("beta").value==="0.04"&&deepseek.training.config.group===4'));restored.close()
+  for width in [390,1440]:page.set_viewport_size({'width':width,'height':1000});page.reload();page.wait_for_function('window.deepseek');check('Fresh viewport defaults '+str(width),defaults())
+  page.evaluate('''()=>{window.stageAudit={steps:[],holdStart:0,returnStart:0};function f(){if(deepseek.activity==='watch'){const a=stageAudit,n=deepseek.walkthroughStep;if(!a.steps.includes(n))a.steps.push(n);if(deepseek.playback.holding&&!a.holdStart)a.holdStart=performance.now();if(n===5&&!a.returnStart)a.returnStart=performance.now();}requestAnimationFrame(f);}requestAnimationFrame(f);}''');page.evaluate('deepseek.playback.speed=8');page.locator('#watch').click();page.locator('#play').click();page.wait_for_function('deepseek.playback.holding&&deepseek.playback.holdElapsed>500');saved=snapshot();page.locator('#play').click();held=page.evaluate('deepseek.playback.holdElapsed');page.wait_for_timeout(200);check('Pause freezes inspection hold',page.evaluate('deepseek.playback.holdElapsed')==held and page.evaluate('deepseek.walkthroughStep')==4);page.locator('#play').click();page.wait_for_function('deepseek.activity==="idle"');audit=page.evaluate('stageAudit');check('Automatic playback includes all five stages',all(n in audit['steps'] for n in range(1,6)));check('Automatic Step 4 has a real inspection delay',audit['returnStart']-audit['holdStart']>650);check('Return animation does not train or resample',saved==snapshot() and page.evaluate('deepseek.training.history.length===1&&deepseek.training.rounds.length===1'))
+  page.locator('#reset-round').click();page.evaluate('deepseek.playback.speed=80')
+  for _ in range(4):page.locator('#next').click();wait()
+  page.wait_for_timeout(200);check('Manual Step 4 waits for Next',page.evaluate('deepseek.walkthroughStep===4&&!deepseek.playback.animating&&!deepseek.playback.playing'));page.locator('#previous').click();wait();page.locator('#next').click();wait();check('Backward review remains read-only',saved==snapshot());page.locator('#next').click();wait();check('Manual return uses same round',saved==snapshot())
+  page.locator('#reasoning').scroll_into_view_if_needed();page.wait_for_function('window.strategyLabs?.state.candidates&&!reasoningDemo.state.busy');page.emulate_media(reduced_motion='reduce')
+  def idle():page.wait_for_function('!reasoningDemo.state.busy&&!strategyLabs.state.busy')
+  def points(series):return page.locator('#lab-accuracy-chart circle[data-series="'+series+'"]').evaluate_all('(es)=>es.map(e=>[Number(e.dataset.step),Number(e.dataset.value)])')
+  for tab,names in CONFIGS.items():
+   page.locator('[data-experiment='+tab+']').click();idle();page.locator('[data-evaluation-interval="10"]').click();idle()
+   for all_curves in [False,True]:
+    page.locator('#lab-accuracy-compare-all').set_checked(all_curves);check('Comparison checkboxes synchronized '+str((tab,all_curves)),page.locator('#lab-compare-all').is_checked()==all_curves)
+    for i,name in enumerate(names):
+     coefficient=records['runs'][name]['beta' if tab=='B' else 'lambda_'];parameter('lab-parameter',coefficient);idle();page.locator('#lab-after').click();idle();selected=page.evaluate('strategyLabs.state.run');check('Selected actual run '+str((tab,name,all_curves)),selected==name)
+     visible=names if all_curves else [name];check('Accuracy series count '+str((tab,name,all_curves)),page.locator('#lab-accuracy-chart polyline.r-series').count()==len(visible)+1)
+     expected=[[f['step'],f['metrics']['accuracy']] for f in records['runs'][name]['frames'] if f['step']%10==0];check('Pink is exact selected accuracy '+str((tab,name,all_curves)),points('overall')==expected and points(name)==expected)
+     for curve in visible:
+      expected=[[f['step'],f['metrics']['accuracy']] for f in records['runs'][curve]['frames'] if f['step']%10==0];check('Genuine measured accuracy '+str((tab,curve,name,all_curves)),points(curve)==expected)
+      line=page.locator('#lab-accuracy-chart polyline[data-series="'+curve+'"]');other=page.locator('#lab-secondary-chart polyline[data-series="'+curve+'"]');check('Consistent coefficient styles '+str((tab,curve,name,all_curves)),line.get_attribute('stroke')==other.get_attribute('stroke')==COLORS[names.index(curve)] and line.get_attribute('stroke-dasharray')==('none' if curve==name else '8 5'))
+     check('Overlaps distinguished without offset '+str((tab,name,all_curves)),page.evaluate('''()=>{const root=document.getElementById('lab-accuracy-chart'),selected=root.querySelector('polyline[data-series="'+strategyLabs.state.run+'"]'),pink=root.querySelector('polyline[data-series=overall]');return selected.getAttribute('points')===pink.getAttribute('points')&&Number(selected.style.strokeWidth)>Number(pink.style.strokeWidth)&&pink.getAttribute('stroke-dasharray')!=='none'&&root.querySelector('[data-layer=curves]').lastElementChild.dataset.curve==='overall';}'''))
+    page.screenshot(path=f'/private/tmp/accuracy-comparison-{tab}-{all_curves}.png')
+   # The secondary control governs both plots as well.
+   page.locator('#lab-compare-all').uncheck();check('Secondary checkbox updates accuracy comparison '+tab,not page.locator('#lab-accuracy-compare-all').is_checked() and page.locator('#lab-accuracy-chart polyline.r-series').count()==2);page.locator('#lab-compare-all').check()
+   for interval in [5,10,25,50]:
+    page.locator('[data-evaluation-interval="'+str(interval)+'"]').click();idle();page.locator('#lab-before').click();idle();page.locator('#lab-step').click();idle();selected=page.evaluate('strategyLabs.state.run');check('Interval and step synchronize all accuracy curves '+str((tab,interval)),all(points(c)==[[f['step'],f['metrics']['accuracy']] for f in records['runs'][c]['frames'] if f['step']<=interval and f['step']%interval==0] for c in names) and page.evaluate('strategyLabs.frame.step')==interval)
+   page.locator('#lab-reset').click();check('Reset clears accuracy curves '+tab,page.locator('#lab-accuracy-chart circle').count()==0)
+   page.emulate_media(reduced_motion='no-preference');page.locator('#lab-play').click();page.wait_for_function('strategyLabs.frame.step===0&&strategyLabs.motion.value>0&&strategyLabs.motion.value<50');page.locator('#lab-pause').click();idle();v=page.evaluate('strategyLabs.motion.value');page.wait_for_timeout(150);check('All graphs pause on same reveal coordinate '+tab,page.evaluate('strategyLabs.motion.value')==v and page.locator('#lab-accuracy-chart').get_attribute('data-visual-update')==page.locator('#lab-secondary-chart').get_attribute('data-visual-update'));page.emulate_media(reduced_motion='reduce')
+   page.locator('#lab-after').click();idle();page.locator('#lab-accuracy-chart circle[data-series="'+names[-1]+'"]').last.focus();check('Accuracy tooltip reports percentages '+tab,'%' in page.locator('#lab-accuracy-chart').evaluate('(e)=>e.parentElement.querySelector(".kl-comparison-tooltip:not([hidden])").textContent'))
+  page.locator('[data-experiment=A]').click();idle();check('Learning to Reason comparison UI unchanged',page.locator('#lab-accuracy-compare-control').is_hidden());page.locator('[data-experiment=D]').click();page.wait_for_function('!reasoningDemo.state.busy');check('Reward Hacking remains available',page.locator('#reward-hacking').is_visible());check('No math or browser errors',not errors and page.locator('mjx-merror').count()==0);print('VIDEO',page.video.path(),flush=True);ctx.close();b.close()
+ print('PASS',checks,'autoplay/default/comparison checks')
+finally:server.shutdown()

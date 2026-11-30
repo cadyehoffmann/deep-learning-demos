@@ -193,7 +193,7 @@
 #reward-hacking #rh-legend span:last-child::before{border-top-width:3px}
 #reward-hacking #rh-disclosure{font-size:14px;margin:10px 0}
 #reward-hacking #rh-result{min-height:0;margin:12px 0}
-#reward-hacking #rh-alignment{font-size:15px}
+#reward-hacking #rh-alignment{font-size:16px}
 #reward-hacking #rh-experimental-details{margin-top:12px;font-size:14px;line-height:1.55}
 #reward-hacking #rh-experimental-details summary{cursor:pointer;font-weight:650;color:var(--ink);padding:7px 0}
 #reward-hacking #rh-experimental-details p{margin:7px 0;overflow-wrap:anywhere}
@@ -265,3 +265,5 @@
 #r-details .math-experimental-details code{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:540px){#r-details .dialog-equation{font-size:16px}}
 @media(max-width:360px){#reasoning #r-details{padding-left:18px;padding-right:18px}}
+
+#reasoning .r-graph-interpretation{font-size:16px;line-height:1.55;color:var(--ink);margin:12px 0 20px}

@@ -40,8 +40,8 @@
 #strategy-labs #lab-direct-usage{color:var(--direct-orange)}
 #strategy-labs #lab-scratch-usage{color:var(--blue);text-align:right}
 #strategy-labs .lab-usage-track{height:30px;display:flex;border-radius:7px;overflow:hidden;background:var(--track)}
-#strategy-labs #lab-direct-fill{background:var(--direct-orange);width:0;transition:width .45s ease}
-#strategy-labs #lab-scratch-fill{background:var(--blue);width:0;transition:width .45s ease}
+#strategy-labs #lab-direct-fill{background:var(--direct-orange);width:0;transition:none}
+#strategy-labs #lab-scratch-fill{background:var(--blue);width:0;transition:none}
 #strategy-labs #lab-count-caution{font-size:14px;font-weight:650;color:var(--direct-orange);margin:5px 0}
 #strategy-labs #lab-metrics{margin:8px 0 15px}
 #strategy-labs .r-metric strong{font-size:26px}
@@ -90,8 +90,8 @@
 /* The training KL comparison always displays all five coefficients. */
 #strategy-labs[data-lab="B"] #lab-secondary-chart{height:400px}
 #strategy-labs[data-lab="B"] #lab-secondary-legend{font-size:14px;flex-wrap:wrap}
-#strategy-labs #lab-secondary-legend [data-selected="true"]{font-weight:800;color:var(--ink)}
-#strategy-labs #lab-secondary-legend [data-selected="true"]::before{border-top-width:4px}
+#strategy-labs #lab-secondary-legend [data-selected="true"]{font-weight:750;color:var(--series)}
+#strategy-labs #lab-secondary-legend [data-selected="true"]::before{border-top-width:3px}
 @media(max-width:640px){#strategy-labs[data-lab="B"] #lab-secondary-chart{height:340px}}
 /* Coefficient context stays beside each title in both comparison tabs. */
 #strategy-labs .lab-graph-title{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:1;min-width:0}
@@ -106,3 +106,10 @@
 #strategy-labs .r-legend{min-width:0}
 #strategy-labs .r-legend>span.inline-math{display:inline-flex;align-items:center}
 @media(max-width:760px){#strategy-labs .lab-graph-title{flex:0 0 auto;width:100%}}
+
+#strategy-labs .r-legend>[data-selected="true"]{font-weight:750;color:var(--series)}
+#strategy-labs .r-legend>[data-selected="true"]::before{border-top-width:3px}
+#strategy-labs .r-legend>[data-selected="false"]::before{border-top-width:3px}
+#strategy-labs .r-legend>[data-series="overall"]::before{border-top-width:2.8px}
+
+#strategy-labs[data-lab="B"] .r-legend,#strategy-labs[data-lab="C"] .r-legend{font-size:14px;flex-wrap:wrap;gap:8px 14px}

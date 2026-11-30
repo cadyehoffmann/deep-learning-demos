@@ -57,12 +57,12 @@ with sync_playwright() as p:
  # Cadence plus final reveal is exactly the same presentation budget for every preset.
  totals=[]
  for value in [5,10,25,50]:
-  interval(value);timing=page.evaluate('async()=>{const e=await import("./reasoning/evaluation-checkpoints.js");return {cadence:e.playbackCadence(),duration:e.revealDuration("play"),hold:e.initialPlaybackHold()}}');totals.append(timing['hold']+(200/value-1)*timing['cadence']+timing['duration']);check('Smooth reveal fits its cadence '+str(value),0<timing['duration']<timing['cadence'])
+  interval(value);timing=page.evaluate('async()=>{const e=await import("./reasoning/evaluation-checkpoints.js");return {cadence:e.playbackCadence(),duration:e.revealDuration("play"),hold:e.initialPlaybackHold()}}');totals.append(timing['hold']+(200/value-1)*timing['cadence']+timing['duration']);check('Smooth reveal fits its cadence '+str(value),0<timing['duration']<=timing['cadence'])
  check('Approximately consistent full playback duration',all(abs(t-50000)<1e-6 for t in totals))
  # Real animation on all four tabs, including both dense verifier configurations.
  page.set_viewport_size({'width':1440,'height':1000});page.emulate_media(reduced_motion='no-preference')
  for tab in CONFIGS:
-  choose(tab);interval(5);prefix='rh' if tab=='D' else 'lab';controller='rewardHacking' if tab=='D' else 'strategyLabs';page.locator('#'+prefix+'-before').click();idle();page.locator('#'+prefix+'-play').click();page.wait_for_function(controller+'.frame.step===5&&'+controller+'.motion.value>0&&'+controller+'.motion.value<5');page.locator('#'+prefix+'-pause').click();idle();saved=page.evaluate(controller+'.motion.value');page.wait_for_timeout(150);check('Smooth animation and pause '+tab,page.evaluate(controller+'.motion.value')==saved);interval(25);check('Interval change pauses and maps to actual checkpoint '+tab,step_value(tab)==0 and not page.evaluate(controller+'.state.playing'))
+  choose(tab);interval(5);prefix='rh' if tab=='D' else 'lab';controller='rewardHacking' if tab=='D' else 'strategyLabs';page.locator('#'+prefix+'-before').click();idle();page.locator('#'+prefix+'-play').click();page.wait_for_function(controller+'.frame.step===0&&'+controller+'.motion.value>0&&'+controller+'.motion.value<5');page.locator('#'+prefix+'-pause').click();idle();saved=page.evaluate(controller+'.motion.value');page.wait_for_timeout(150);check('Smooth animation and pause '+tab,page.evaluate(controller+'.motion.value')==saved);interval(25);check('Interval change pauses and maps to actual checkpoint '+tab,step_value(tab)==0 and not page.evaluate(controller+'.state.playing'))
  if '--full-playback' in sys.argv:
   elapsed=[]
   for tab,value in [('A',5),('D',50)]:

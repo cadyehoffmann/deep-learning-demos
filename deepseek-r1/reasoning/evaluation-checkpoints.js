@@ -14,10 +14,11 @@ export function setEvaluationInterval(value){
  const previous=interval;interval=value;for(const listener of listeners)listener(value,previous);
 }
 export function onEvaluationInterval(listener){listeners.add(listener);return()=>listeners.delete(listener);}
-// Hold the base equally long, then reach update 200 and finish its reveal in about 50 s.
-export function initialPlaybackHold(){return 1800;}
-export function playbackCadence(){return (50000-initialPlaybackHold())/(200/interval-1+.72);}
-export function revealDuration(mode){return mode==='play'?playbackCadence()*.72:Math.min(1800,playbackCadence()*.72);}
+// A single constant-speed timeline covers the selected recorded trajectory.
+export function playbackDuration(){return 50000;}
+export function initialPlaybackHold(){return 0;}
+export function playbackCadence(){return playbackDuration()/(200/interval);}
+export function revealDuration(mode){return mode==='play'?playbackCadence():0;}
 export function createIntervalControl(prefix){
  if(control)return control;
  const element=document.createElement('div');element.id=prefix+'-evaluation-interval';element.className='evaluation-interval';element.setAttribute('role','group');element.setAttribute('aria-label','Evaluation interval');

@@ -4,7 +4,7 @@ import {createPolicyUpdate} from './policy-update.js';
 import {createGroupComparison} from './group-comparison.js';
 import {WalkthroughCamera} from './walkthrough-camera.js';
 import {Training} from './training.js';
-import {CANDIDATES,verify,statistics,metrics,INITIAL} from './model.js';
+import {CANDIDATES,verify,statistics,metrics,INITIAL,DEFAULTS} from './model.js';
 import {Playback} from './playback.js';
 import {renderMath,mathStatus,mathify,mathText,inlineMath} from './math.js';
 const $=id=>document.getElementById(id),fmt=n=>Number(n).toFixed(3),pct=n=>(100*n).toFixed(1)+'%',signed=(n,d=2)=>(n>=0?'+':'−')+Math.abs(n).toFixed(d);
@@ -38,7 +38,7 @@ function advanceWalkthrough(){
  while(stage()<target)training.next();
  if(next===5){camera.returnPlan=null;camera.invalidate();}else{if(next===4){policyUpdate.begin();playback.durations[5]=UPDATE_MS;}camera.begin(walkthroughStep(),training.current);}playback.durations[2]=2300+(camera.stationary?0:CAMERA_MS);renderRound();
 }
-const playback=new Playback({advance:advanceWalkthrough,frame:animate,changed:playbackChanged,stage,mode:()=>'round',lastStage:6,holdStages:[5],durations:[900,3050,4050,2500,13750,UPDATE_MS,3000]});
+const playback=new Playback({advance:advanceWalkthrough,frame:animate,changed:playbackChanged,stage,mode:()=>'round',lastStage:6,endHolds:{5:5000},durations:[900,3050,4050,2500,13750,UPDATE_MS,3000]});
 window.deepseek={training,playback,mathStatus,camera,get activity(){return activity;},get walkthroughStep(){return walkthroughStep();}};
 $('policy-bars').innerHTML=policyRows();
 function changeText(delta){return (Math.abs(delta)<.05?'±0.0':(delta>0?'↑ +':'↓ −')+Math.abs(delta).toFixed(1))+' percentage points';}
@@ -76,6 +76,10 @@ function controls(){
  $('relative').classList.toggle('walkthrough-open',open);
  // Supporting article content belongs outside the active walkthrough, including pauses.
  isolateWalkthrough(open&&activity==='watch');
+ for(const link of document.querySelectorAll('#collection-overview .overview-link')){
+  const unavailable=$(link.hash.slice(1)).closest('section').hidden;
+  link.setAttribute('aria-disabled',String(unavailable));link.tabIndex=unavailable?-1:0;
+ }
  syncToolbar();
  for(const id of ['watch','train','group','beta'])$(id).disabled=busy;
  $('math-details').disabled=busy;
@@ -168,7 +172,7 @@ function renderRound(p=0){
  renderResponses(r,s,stats);mathify($('responses'));layoutSamples();renderCalculation(r,s,stats);reserveGeometry();drawConnections(false);animate(p);requestAnimationFrame(drawConnections);
 }
 function watchRound(){
- if(activity!=='idle')return;
+ if(activity!=='idle')return;window.removeEventListener('pageshow',initialPageParameters);
  playback.pause();camera.reset();training.live();
  // A completed group is never optimized again. Advance to a fresh unsampled round.
  while(training.current.committed)training.next();
@@ -178,7 +182,7 @@ function watchRound(){
  drawConnections();camera.enter();
 }
 function trainBatch(){
- if(activity!=='idle')return;
+ if(activity!=='idle')return;window.removeEventListener('pageshow',initialPageParameters);
  playback.pause();camera.reset();configure();activity='batch';$('round-view').hidden=true;controls();
  renderSampleIndicators(training.current,false);const token=++generation;let count=0,start=0,from=metrics(training.logits,training.reference),to=from;
  const duration=reducedMotion()?35:140;
@@ -237,7 +241,7 @@ $('next').addEventListener('click',()=>{
  else if(playback.progress<1)playback.resume();
 });
 for(const id of ['group','beta']){
- $(id).addEventListener('input',()=>{$(id+'-value').textContent=$(id).value;if(id==='group')renderSampleIndicators(training.current,false);});
+ $(id).addEventListener('input',()=>{window.removeEventListener('pageshow',initialPageParameters);$(id+'-value').textContent=$(id).value;if(id==='group')renderSampleIndicators(training.current,false);});
  $(id).addEventListener('change',()=>{if(activity==='idle'){configure();if(id==='group')renderSampleIndicators(training.current,false);}});
 }
 $('math-details').addEventListener('click',()=>{if(activity!=='idle')return;playback.pause();$('technical').showModal();renderMath($('technical'));});
@@ -393,8 +397,18 @@ function drawConnections(paint=true){
 new ResizeObserver(()=>{camera.invalidate();requestAnimationFrame(drawConnections);}).observe($('flow-space'));
 window.addEventListener('resize',()=>{drawConnections();camera.resize(playback.animating);});
 narrowMath.addEventListener('change',()=>{if(!$('round-view').hidden)renderCalculation(training.current,stage(),training.current.stats||statistics([0]));});
-configure();displayPolicy(metrics(training.logits,training.reference));controls();
+function initialPageParameters(event){
+ if(event?.persisted||activity!=='idle')return;
+ // Explicitly override browser-restored form values on a fresh page load.
+ for(const id of ['group','beta'])$(id).value=String(DEFAULTS[id]);
+ configure();
+}
+initialPageParameters();window.addEventListener('pageshow',initialPageParameters,{once:true});
+displayPolicy(metrics(training.logits,training.reference));controls();
 for(const selector of ['#relative .parameters','#technical'])mathify(document.querySelector(selector));
 
-// The lesson link is a navigation action; reduced motion retains an immediate jump.
-document.querySelector('.lesson-next').addEventListener('click',event=>{event.preventDefault();$('reasoning').scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'start'});$('reasoning-title').setAttribute('tabindex','-1');$('reasoning-title').focus({preventScroll:true});});
+// Overview links move to the lesson heading without changing either training state.
+for(const link of document.querySelectorAll('#collection-overview .overview-link'))link.addEventListener('click',event=>{
+ event.preventDefault();if(link.getAttribute('aria-disabled')==='true')return;
+ const heading=$(link.hash.slice(1));heading.scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'start'});heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});
+});

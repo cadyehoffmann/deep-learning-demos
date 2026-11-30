@@ -52,5 +52,23 @@ export class RecordedGraphClock{
  jump(step){this.pause();this.value=this.target=this.from=step;this.elapsed=this.duration;this.draw(step);}
  to(step,{animate=true,paused=false,duration=1800}={}){this.pause();this.duration=duration;this.from=this.value;this.target=step;this.elapsed=0;if(!animate||matchMedia('(prefers-reduced-motion: reduce)').matches||!this.pending){this.jump(step);this.finished();}else if(!paused)this.resume();}
  resume(){if(this.running||!this.pending)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){this.jump(this.target);this.finished();return;}this.running=true;this.last=0;this.handle=requestAnimationFrame(t=>this.tick(t));}
- tick(time){if(!this.running)return;if(this.last)this.elapsed+=time-this.last;this.last=time;const p=Math.min(1,this.elapsed/this.duration),ease=p*p*(3-2*p);this.value=this.from+(this.target-this.from)*ease;this.draw(this.value);if(p===1){this.value=this.target;this.running=false;this.handle=0;this.finished();}else this.handle=requestAnimationFrame(t=>this.tick(t));}
+ tick(time){if(!this.running)return;if(this.last)this.elapsed+=time-this.last;this.last=time;const p=Math.min(1,this.elapsed/this.duration);this.value=this.from+(this.target-this.from)*p;this.draw(this.value);if(p===1){this.value=this.target;this.running=false;this.handle=0;this.finished();}else this.handle=requestAnimationFrame(t=>this.tick(t));}
+}
+
+// Focus once, after the initial response and training layout have been rendered.
+// Native scrolling remains user-controlled; this never runs on checkpoint updates.
+export async function focusTrainingPlayback(toolbar){
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ if(!toolbar.getClientRects().length)return;
+ const top=Math.max(0,scrollY+toolbar.getBoundingClientRect().top-16);
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){scrollTo({top,behavior:'instant'});return;}
+ await new Promise(resolve=>{
+  const start=performance.now();let last=scrollY,still=0,done=false;
+  const finish=()=>{if(done)return;done=true;for(const type of events)window.removeEventListener(type,finish);resolve();};
+  const events=['wheel','touchstart','pointerdown','keydown'];
+  for(const type of events)window.addEventListener(type,finish,{once:true,passive:true});
+  scrollTo({top,behavior:'smooth'});
+  function settled(now){if(done)return;const current=scrollY;still=Math.abs(current-last)<.5?still+1:0;last=current;if(now-start>120&&still>=3||now-start>2000)finish();else requestAnimationFrame(settled);}
+  requestAnimationFrame(settled);
+ });
 }
