@@ -68,3 +68,13 @@ The completed notebook's file hash differs from the archived provenance hash, so
 - File hashes checked against the pre-edit snapshot to protect training code, recorded assets, annotations, mathematical engines, and camera/playback code.
 
 No new training was required or performed. No measurements were fabricated, interpolated, or changed.
+
+## Final symbol-definition audit
+
+- All five popups define each symbol, index, and named function before or alongside its first equation. Each box is independently readable. Input question q, ground-truth answer a, and generated response y use the same meanings throughout.
+- Learning to Reason now uses Acc_d and Acc_s for within-format accuracy, reserving a for the answer. Format shares u_d and u_s, and the direct/scratchpad subscripts, are defined before the weighted overall-accuracy equation. Empty-format contributions remain zero without inventing a conditional accuracy measurement.
+- Parser functions are explicitly defined. Demo 1’s F_1 follows its fixed-response final-integer parser; Demo 2’s F uses the digit-only final field before the first period. Strict and loose reward equations use q and y consistently. Neither checks intermediate arithmetic.
+- Definitions precede categorical logits/probabilities/reference vectors, group means and spreads, sampled-category indices, advantages, token/context indices, log-probabilities, reference log-ratios, k3 estimates, response means, loss contributions, regularization coefficients, and learning rates. The 3 in k3 names the estimator rather than a token index.
+- No additional discrepancy was found between the displayed objective formulas and the preserved implementations. The earlier a-notation conflict and definitions appearing after first use were explanatory issues. Population versus sample standard deviation, the different zero-spread rules, equal-per-response token normalization, KL direction and reference policies, and plain gradient descent versus AdamW remain distinct and correct. Neither demo implements the paper’s clipped probability-ratio objective.
+
+Training code, weights, evaluations, historical provenance records and notebook hashes are unchanged. Randomized display sampling and the optional false-positive inspection filter affect only which genuine recorded example is shown, never the evaluation formulas or aggregates.

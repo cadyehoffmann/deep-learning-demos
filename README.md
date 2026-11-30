@@ -42,7 +42,9 @@ Conceptual reference: [Baydin et al. (2018)](https://papers.baulab.info/papers/a
 
 [▶ Launch Interactive Demos](https://cadyehoffmann.github.io/deep-learning-demos/deepseek-r1/)
 
-Two interactive demonstrations accompany the DeepSeek-R1 paper. **Learning from Relative Rewards** shows how group-relative rewards update a policy. **How Rewards Shape Reasoning** uses a miniature language model to explore correctness rewards, KL regularization, length penalties, and imperfect verifiers, with genuine training checkpoints and browser-based inference.
+Two interactive demonstrations accompany the DeepSeek-R1 paper. **Learning from Relative Rewards** follows a five-stage policy update over four fixed response categories. **How Rewards Shape Reasoning** explores correctness rewards, KL regularization, length penalties, and imperfect verifiers using genuine recorded training and evaluations of a 102,912-parameter transformer. These educational GRPO-style implementations differ from the paper’s full objective.
+
+Developed with ChatGPT and Codex assistance, iterative human review, mathematical verification, and testing; see the [collection documentation](./deepseek-r1/README.md).
 
 **Concepts:** Group Relative Policy Optimization (GRPO), verifiable rewards, KL regularization, scratchpad behavior, and reward hacking.
 

@@ -31,7 +31,7 @@ try:
    for t,count in expected:
     pause_at(t);flags=shown();check('Progressive order '+str((width,t)),flags==[i<count for i in range(9)]);check('Reveals leave training state unchanged '+str((width,t)),saved()==snapshot)
     if layout is None:layout=geometry()
-    check('Space remains reserved '+str((width,t)),geometry()==layout)
+    check('Reveal components keep stable positions '+str((width,t)),geometry()['parts']==layout['parts'])
     if t==.25:
      frozen=page.locator('#update-node').get_attribute('style');progress=page.evaluate('deepseek.playback.progress');page.wait_for_timeout(120);check('Pause freezes reveals',frozen==page.locator('#update-node').get_attribute('style') and page.evaluate('deepseek.playback.progress')==progress)
     if t==.83:

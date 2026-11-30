@@ -25,7 +25,7 @@ with sync_playwright() as p:
  check('Exact readable note directly after navigation',page.locator('#rh-completion-note').inner_text()==expectedNote and page.locator('#rh-completion-note').evaluate('(e)=>e.previousElementSibling.classList.contains("rh-navigation")&&parseFloat(getComputedStyle(e).fontSize)>=14'))
  for width in [1440,390,320]:
   page.set_viewport_size({'width':width,'height':1000});page.evaluate('rewardHacking.state.example=0');page.locator('#rh-previous').click();page.locator('#rh-next').click()
-  initial=page.locator('.rh-navigation').evaluate('(e)=>e.getBoundingClientRect().top+scrollY');training=page.evaluate('JSON.stringify({run:rewardHacking.state.run,index:rewardHacking.state.index,ordinal:rewardHacking.state.ordinal,response:rewardHacking.state.response})')
+  initial=page.locator('.rh-navigation').evaluate('(e)=>e.getBoundingClientRect().top+scrollY');training=page.evaluate('JSON.stringify({run:rewardHacking.state.run,index:rewardHacking.state.index,response:rewardHacking.state.response})')
   for i,e in enumerate(curated['examples']):
    if i:page.locator('#rh-next').click()
    check(f'Exact display without terminal period ({width}, {i+1})',page.locator('#rh-comparison .r-output').all_text_contents()==[e['completion'][:-1]]*2 and page.locator('#rh-counter').inner_text()==f'{i+1} / 20')
@@ -37,7 +37,7 @@ with sync_playwright() as p:
     check(f'Precise intermediate/substring explanation ({width}, {i+1})',('16 appears in the intermediate calculation' if i==1 else '15 appears inside the larger digit string 154') in explanations[0] and ('17, not 16' if i==1 else '154, not 15') in explanations[1])
    check(f'Stable cards/navigation ({width}, {i+1})',abs(page.locator('.rh-navigation').evaluate('(e)=>e.getBoundingClientRect().top+scrollY')-initial)<1 and page.locator('#rh-comparison .r-response').evaluate_all('(es)=>es.every(e=>[...e.children].every(c=>c.scrollHeight<=c.clientHeight+2))'))
    if i in [0,1,3]:page.locator('.rh-lesson').screenshot(path=f'/private/tmp/deepseek-approved-example-{i+1}-{width}.png')
-  check('Navigation leaves training unchanged '+str(width),training==page.evaluate('JSON.stringify({run:rewardHacking.state.run,index:rewardHacking.state.index,ordinal:rewardHacking.state.ordinal,response:rewardHacking.state.response})'))
+  check('Navigation leaves training unchanged '+str(width),training==page.evaluate('JSON.stringify({run:rewardHacking.state.run,index:rewardHacking.state.index,response:rewardHacking.state.response})'))
   page.locator('#rh-next').click();check('Next wraps to first approved example '+str(width),page.locator('#rh-comparison .r-output').all_text_contents()==['8+4=12']*2)
   page.locator('#rh-previous').click();check('Previous wraps to final approved example '+str(width),page.locator('#rh-comparison .r-output').all_text_contents()==['9+1=10']*2)
  page.locator('#rh-step').click();page.wait_for_function('!rewardHacking.state.busy')

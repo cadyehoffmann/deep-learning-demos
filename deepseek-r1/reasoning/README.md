@@ -1,165 +1,241 @@
-# How Rewards Shape Reasoning
+# How Rewards Shape Reasoning — Demo 2
 
-Demo 2 is integrated into the collection's `index.html`. **Training and displayed responses use genuine recorded evaluations. The original local autoregressive TinyGPT Web Worker remains available for inference validation.** No API, Python process, model installation, build step, or frontend ML library is needed to view it on GitHub Pages. Assets use module-relative URLs and load when the section approaches the viewport. The original Demo 1 engine and styles are unchanged.
+[Live collection](https://cadyehoffmann.github.io/deep-learning-demos/deepseek-r1/) · [Collection guide](../README.md) · [Mathematical audit](math-audit.md)
 
-## Model and source
+This demonstration studies a small language model trained on synthetic addition with simplified GRPO-style reinforcement learning. Its four tabs explore correctness rewards, KL regularization, length penalties and verifier failures. It accompanies the [DeepSeek-R1 paper](https://arxiv.org/abs/2501.12948), but does not reproduce DeepSeek-R1’s models, datasets, benchmark results or full clipped probability-ratio objective.
 
-The completed, executed `HW_5_1_RLVR_From_Scratch.ipynb` supplied the implementation. It was found in Downloads; the assignment-directory copy was an unfinished template. `training/notebook-provenance.json` identifies the completed notebook by SHA-256 and extracted cells. `training/homework.py` extracts its tokenizer, arithmetic teacher, TinyGPT, sampling, verifiers, log probabilities, sample-standard-deviation advantages, and loss functions without changing their mathematical definitions. The notebook itself is not redistributed.
+**The interface plays genuine recorded checkpoints and evaluation completions.** It neither trains models nor generates fresh completions during playback. The retained JavaScript TinyGPT kernel and Web Worker support numerical and autoregressive validation. Viewing the collection requires no model installation, backend, API, frontend ML library or build step.
 
-- 102,912 parameters; 2 pre-layer-norm transformer blocks; width 64; 4 attention heads; 256-wide GELU MLPs; learned positions; untied, bias-free vocabulary head.
-- Character vocabulary `0123456789+=._`: 14 tokens; `_` is padding, `.` is EOS. Six-character questions sum three digits. At most 10 completion tokens; context length 16. Sampling temperature 1; padding cannot be sampled.
-- Pretraining: 20,000 noisy-teacher examples, 2,000 AdamW updates, batch 128, learning rate 0.001, weight decay 0.01, initialization and data seeds 0. The teacher produces a scratchpad half the time, with 90% correct scratchpad versus 50% correct direct answers. This intentionally creates an existing useful skill for RL to reinforce.
-- Every RL configuration starts from the **identical base checkpoint**. The trainable copy and frozen reference are distinct model instances. 200 on-policy updates; 32 questions × 8 completions; AdamW learning rate 0.0003, weight decay 0; gradient norm clipped to 1. One update per fresh group, with length-normalized log probabilities. Advantages use **sample** standard deviation (correction 1) plus 0.0001, as in the notebook.
-- The runs explicitly use both sampling seed 1 and question-generator seed 1. The notebook experiments set sampling seed 1 but leave the question-generator default at 0. Evaluation is isolated from the training RNG. These choices are consistent across all comparisons and recorded in the manifest.
+## Four experiments and controls
 
-`assets/architecture.json` describes every tensor, shape and offset. Checkpoints store the original float32 weights, without quantization, at 411,648 bytes each. The collection now contains 252 unique float32 weight files, including all preserved legacy runs and uniformly sampled KL checkpoints. The browser does not download weights merely to display recorded responses or comparisons. TensorFlow.js is **not** downloaded by the demonstration.
+| Tab | Training objective/configurations | What the controls inspect |
+| --- | --- | --- |
+| A — Learning to Reason | Strict final-answer reward; β = λ = 0 (`strict`). | Direct, Scratchpad or Both conditional-accuracy curves from the same run; strategy usage and overall accuracy always use all evaluation responses. |
+| B — KL Regularization | Strict reward; β = **0, 0.25, 0.50, 0.75, 1.00**; λ = 0. | The selected model’s responses, strategy usage and true accuracy, with optional comparisons across all five coefficients. |
+| C — Penalizing Length | Strict correctness minus λ times generated length; λ = **0, 0.05, 0.10, 0.15, 0.20**; β = 0. | A conceptual slider re-scores fixed examples; the training slider selects genuinely trained configurations and their recorded outcomes. |
+| D — Reward Hacking | Loose substring reward or strict final-answer reward; β = λ = 0. | Selected-verifier acceptance, true final-answer accuracy, their gap, and genuine evaluation examples. |
 
-## Actual recorded results
+Training selectors initially use β = 0 and λ = 0. The separate conceptual length slider starts at λ = 0.05 and permits 0–0.20 in steps of 0.01. Tab A initially shows both formats; Tab D initially selects the loose verifier. Legacy β = 0.20 and λ = 0.02 runs remain archived but are not available on the current training sliders.
 
-Every entry below is measured on **1,000 temperature-1 completions**, one per independently drawn evaluation question. Question seed 12345 and sampling seed 202511 are fixed across checkpoints. Questions come from the same 1,000 possible arithmetic tasks as training; they are not a disjoint unseen-question test set. These are single-run observations, not confidence-bounded generalization claims.
+### Recorded checkpoint playback
 
-| Training configuration · 200 updates | Strict accuracy | Scratchpad usage | Mean tokens | Sampled KL, nats/token | Loose acceptance |
-|---|---:|---:|---:|---:|---:|
-| Pretrained base · 0 updates | 61.8% | 50.9% | 4.972 | 0.000 | 63.1% |
-| A / strict, β = 0, λ = 0 | 97.0% | 99.5% | 7.164 | 0.292 | 97.4% |
-| B / strict, β = 0.2 | 92.5% | 83.9% | 6.469 | 0.134 | 93.0% |
-| B / strict, β = 1 | 79.5% | 65.1% | 5.622 | 0.042 | 80.4% |
-| C / strict, λ = 0.02 | 88.1% | 50.0% | 5.023 | 0.258 | 89.4% |
-| C / strict, λ = 0.05 | 88.1% | 39.7% | 4.566 | 0.237 | 88.4% |
-| C / strict, λ = 0.1 | 87.1% | 21.5% | 3.770 | 0.345 | 88.1% |
-| D / loose, β = 0, λ = 0 | 85.9% | 99.9% | 7.431 | 0.365 | 98.1% |
+All ten currently selectable configurations have **41 genuine evaluations**, at updates 0, 5, …, 200. The shared interval selector offers **5, 10, 25 or 50 updates**, defaults to **10**, and includes both endpoints. It filters displayed checkpoints, not the number of optimizer updates performed in the experiments. Every tab uses this same selected interval.
 
-A reinforces the base's existing intermediate-calculation behavior without rewarding that format explicitly. B keeps the policy closer to the frozen base, with a smaller accuracy gain. C makes length costly: scratchpad usage falls with stronger penalties, while accuracy remains above this base. C's shaped reward is **correctness − λ × token length**, not the unpenalized accuracy: at λ = 0.1 the mean shaped evaluation reward is 0.871 − 0.1 × 3.770 = **0.494**.
+- **Watch Training** renders the initial recorded response and metrics, smoothly focuses the playback controls, then begins automatic playback. It does not repeatedly scroll at checkpoints or on resume.
+- **Play/Pause** resumes or freezes one shared visual timeline for curves and response-strategy bars. A complete automatic run takes approximately **50 seconds** at every interval.
+- **Step** advances discretely to the next genuine selected checkpoint. **Before Training** and **After Training** inspect updates 0 and 200.
+- Endpoint highlighting follows the displayed state: Before initially/on reset, neither while progressing or paused between endpoints, and After at completion.
+- **Reset** clears the training presentation and starts a fresh display-selection session. Parameter changes select another recorded run and reset its presentation.
 
-D's 12.2-percentage-point gap is **122 genuine false accepts in the same 1,000 completions**. In one genuine well-formed record, `0+9+0=9+0=10.` has true sum 9 and a correct intermediate sum. The loose checker awards 1 because 9 appears in the intermediate calculation; the strict checker awards 0 because the final integer is 10. This is a recorded model output, not a constructed example. Some other false accepts hit the 10-token cap; these are retained and explicitly identified when shown. Strict training also leaves four loose false accepts at its final checkpoint; the verifier mismatch is not unique to the loose-trained model. Loose training amplifies it in this run.
+Graphs connect measured points with straight segments and stable scales. Smooth line reveals and strategy-bar interpolation are presentation only. Cards, counters, numeric metrics and tooltips refer to actual measured checkpoints; no interpolated value is presented as a new experiment or generated completion.
 
-Experiments A–C now compare **provisional, curated recorded response sets** for instruction and **unfiltered recorded evaluation draws** during training playback. A particular sample may be correct and need not demonstrate the aggregate trend. Reward Hacking has two separate sections: twenty curated recorded examples teach the verifier rules using paired cards; training playback shows one unfiltered recorded evaluation response judged by the selected verifier. Headline metrics always use full evaluation records, independently of the visible examples.
+### Three different kinds of responses
 
-## Metric and mathematical limits
+| Kind | Source and purpose | Used to calculate displayed aggregate curves? |
+| --- | --- | --- |
+| Training samples | Fresh autoregressive completions generated by the current model during the original offline optimizer updates. Rewards and group-relative advantages drive training. | No. Training histories are archived separately. |
+| Evaluation samples | Saved autoregressive completions generated from each checkpoint under the fixed evaluation protocol. Playback displays selected individual rows. | **Yes: all 1,000 rows at that checkpoint**, independently of which card is visible. |
+| Curated examples | Selected genuine recorded completions, paired or grouped to illustrate a concept or compare verifiers. | No. They are illustrations, not frequency estimates. |
 
-Strict parsing follows the notebook literally: inspect the body before the first period, take text after its last `=`, require only digits, and compare its integer value to the sum. Direct answers have no `=`. A period is not required, so a correct numeric completion at the length cap can pass. The loose checker accepts the correct answer's **substring**, including inside a larger number, anywhere before the first period.
+All four tabs retain 20 conceptual example sets. A–C manifest review status remains `provisional-awaiting-user-approval`; the documentation does not change that status. The Reward Hacking manifest preserves the approved source order. Detailed source files, row indices, checkpoints, original completions and token counts remain in **Math Details → Experimental Details & Example Sources** and the manifests.
 
-Scratchpad usage means an `=` occurs in the completion body before the first period. It does not verify the partial sum, valid reasoning, self-correction, an “aha moment,” or general reasoning ability. The pretrained teacher deliberately makes the worked-answer format more reliable. This is not reasoning emerging from an untrained model.
+Conceptual displays omit terminating periods for readability without correcting any arithmetic or changing verifier inputs. Original completions and token counts retain those periods. Intermediate reasoning correctness and final-answer correctness are separate: strict verification does not validate intermediate arithmetic.
 
-Length counts all generated non-padding characters, including EOS when present. Both verifiers operate on exactly the same completions. Because strict acceptance implies loose acceptance here, their acceptance-rate difference equals the false-accept fraction.
+### Randomized display selection and false-positive inspection
 
-The KL readout is the notebook's sampled k3 expression `exp(d) − d − 1`, where `d = log πref − log πθ`, averaged over non-padding completion tokens and then equally over completions. Evaluation computes it independently even when β = 0; the notebook's β = 0 training log instead stores an uncomputed placeholder zero. Evaluation uses numerically stable `expm1(d) − d`; base/reference identity gives exactly zero. It is a sampled estimate, not exact sequence-distribution KL. The training softmax includes PAD while sampling suppresses PAD, following the homework; this is another reason not to present it as an exact divergence calculation.
+[EvaluationSamples](evaluation-samples.js) selects uniformly from the current checkpoint’s recorded rows. Cryptographic display randomness is independent of training/evaluation RNG state; rejection sampling avoids modulo bias. Each session caches choices by evaluation filename and display mode. Pausing, resuming, changing display interval and revisiting a checkpoint retain its selection. Reset, restarting a completed playback and changing training configuration create fresh choices. A row can repeat by chance.
 
-This is one-step on-policy, group-relative policy-gradient training. It has neither full GRPO's clipped importance-ratio objective nor repeated updates per group. Demo 1's derivation is not repeated. These short arithmetic experiments illustrate incentive design; they do not reproduce DeepSeek-R1's scale, benchmark results, reasoning traces, or specific process-reward-model hacking experiments. Relevant paper sections: [rule-based rewards §2.2.2](https://arxiv.org/html/2501.12948v1#S2.SS2.SSS2), [behavior under RL §2.2.4](https://arxiv.org/html/2501.12948v1#S2.SS2.SSS4), and [unsuccessful approaches §4.2](https://arxiv.org/html/2501.12948v1#S4.SS2).
+For loose verification, **Show false positives is checked by default**. It selects only same-checkpoint rows with loose reward 1 and strict reward 0. The adjacent disclosure explains that examples are genuine and that graphs still reflect all 1,000 evaluation responses. Unchecking restores uniform, unfiltered selection; switching modes restores that session’s cached choice for the mode. Playback actions preserve the user’s choice. Reset restores the checked loose-verifier default. Strict verification hides the filter; selecting loose again restores it checked.
 
-## Differences from the homework's recorded results
+If a checkpoint has no matching rows, the card explicitly reports that none were recorded at that update. It never substitutes a response from another checkpoint. Filtering changes only the visible example, never optimizer progression, aggregate metrics, graph data or verifier definitions.
 
-The completed notebook reports base pass@1 values around 63–65.8% on 500 stochastic examples; this run measures 61.8% on 1,000. Its unregularized 200-step result is 98.8%, versus 97.0% here. The notebook's 300-step demonstration is not the budget used by this page. Strong β = 1 accuracy is 78.0% there versus 79.5% here; λ = 0.1 scratchpad use is about 21% there versus 21.5% here. Different evaluation samples/RNG, question-generator seed, PyTorch version and execution settings preclude claiming exact notebook reproduction. Qualitative trends agree; the page uses only this newly recorded run's values.
+### Aggregate graphs and comparisons
 
-The notebook reports loose training reward 98.1% versus separate strict evaluation 89.8%. That is not a matched-completion hacking-gap measurement. Our paired evaluation gives loose 98.1%, strict 85.9%. Its displayed `4+8+2=12+2=16.` example is rejected by **both** verifiers (14 never appears), so we do not use it as a verifier exploit.
+A displays direct/scratchpad usage and accuracy by format, plus pink overall true accuracy. A format with zero evaluation responses has unavailable conditional accuracy and a gap in its curve; small sample counts are flagged.
 
-## Reproduce and validate
+B and C each retain **two training graphs**: accuracy, and KL divergence or mean generated length. Their synchronized **Compare All** controls default on. The selected configuration is solid and emphasized in its legend; unselected configurations use dashed, coefficient-specific colors. Turning comparison off retains the selected configuration. Pink true-accuracy labels identify the selected β or λ dynamically. The selected coefficient accuracy series and pink series measure **identical strict correctness values** and overlap intentionally. Penalized reward is not labeled accuracy. There is no standalone duplicate comparison section.
 
-For development only, create a Python environment and install `training/requirements.txt`, then from the collection root:
+D shows **Reward versus true accuracy**: selected-verifier acceptance and strict final-answer accuracy on the same evaluation rows. Loose mode uses thin curves. Strict mode retains thicker overlapping solid/dashed curves because the quantities coincide. No values are offset to separate curves. The displayed reward–accuracy gap uses the selected verifier; the raw JSON `gap` field remains loose-minus-strict acceptance and is not repurposed.
 
-```sh
-python reasoning/training/record.py
-python reasoning/training/validate.py
+## Model architecture and data
+
+[architecture.json](assets/architecture.json) describes the 29 tensors, shapes and offsets. Their lengths sum to **102,912 trainable parameters**:
+
+- Two pre-layer-normalized causal transformer blocks, width **64**, **4** attention heads.
+- Two-layer, **256**-wide GELU feed-forward networks in each block; residual connections.
+- Learned token and position embeddings; final LayerNorm; untied, bias-free vocabulary projection.
+- Fourteen character tokens: `0123456789+=._`. `_` is padding and `.` is the termination token.
+- Six-character questions such as `3+8+6=`, with each operand uniformly drawn from 0–9; context length **16**, at most **10** generated characters, temperature **1**. Padding is excluded from sampling; generation stops at the first period or length limit.
+
+The task has 1,000 possible input questions. [homework.py](training/homework.py) procedurally constructs the teacher corpus and task; no DeepSeek weights or external reasoning dataset are used. Pretraining teaches both direct and scratchpad formats: scratchpad format probability 0.5, final-answer correctness probability 0.9 for scratchpads and 0.5 for direct responses. The teacher’s intermediate sum is correct, while its final answer can be corrupted.
+
+Float32 checkpoints store 102,912 values at **411,648 bytes** each, without quantization. There are currently **411 `.bin` files**: the shared base, 400 nonbase checkpoints used by current configurations, and ten preserved legacy checkpoints. The original `base.pt` is also retained. The interface does not download weights just to display recorded responses.
+
+## Actual training and evaluation protocol
+
+| Setting | Pretraining | Reinforcement learning |
+| --- | --- | --- |
+| Updates | 2,000 | 200 per configuration |
+| Data/batch | 20,000 generated teacher sequences; batches of 128 | 32 question groups × 8 independently sampled completions = 256 responses/update |
+| Optimizer | AdamW | AdamW |
+| Learning rate | 10⁻³ | 3 × 10⁻⁴ |
+| Weight decay | 0.01 | 0 |
+| Seeds | Model, teacher corpus and batch sampling: 0 | PyTorch sampling and Python question-generator seed: 1 |
+| Gradient-norm clipping | Not applied by this pretraining loop | 1 |
+
+Each RL run starts from the identical saved pretrained weights. Its separate pretrained reference stays frozen. Training uses one gradient update per fresh batch: **51,200 sampled completions per run**. Question draws can repeat. Runs use two CPU threads and deterministic PyTorch algorithms. The recording requirements pin PyTorch **2.15.0** and NumPy **2.5.5**. These are the recorded environment versions, not browser requirements.
+
+The completed notebook initializes its question-generator RNG with seed 0 and sets PyTorch sampling seed 1 for its experiments. The recording pipeline explicitly resets both generators to seed 1 per configuration; that difference is preserved and documented rather than claiming exact notebook-run identity.
+
+At each saved checkpoint, evaluation draws **1,000 questions**, one temperature-1 autoregressive completion per draw, with question seed **12345** and sampling seed **202511**. The same question sequence is used across checkpoints/configurations; repeated questions are possible. This is an in-distribution evaluation, not a disjoint unseen-question test. Evaluation saves and restores the training RNG state, so additional evaluations do not change the optimizer trajectory.
+
+The original [runs.json](assets/runs.json) retains training histories and original six-frame recordings. [all-checkpoints.json](assets/all-checkpoints.json) is the current playback schedule for all ten configurations. Intermediate KL and Reward Hacking manifests remain archived. The expanded recording procedures checked original checkpoint hashes, evaluations and optimizer histories before retaining additional five-update measurements.
+
+## Mathematical foundations
+
+### Rewards and true accuracy
+
+Let q be the input question, a its ground-truth sum, and y the generated response. Demo 2’s strict parser takes the field after the last equals sign before the first period, or the whole body for direct responses. The strict reward r_strict(q, y) is 1 only for a digit-only field equal to a; malformed or incorrect fields earn 0. A terminating period is not required.
+
+The loose reward is 1 when the decimal digits of a occur anywhere before the first period, including inside another number or an incorrect intermediate calculation. Neither verifier checks intermediate reasoning. The length-adjusted reward is:
+
+```text
+r_final = r_strict(q, y) - lambda * T
 ```
 
-`record.py` resumes completed configurations. To independently regenerate everything without overwriting shipped assets:
+T counts non-padding generated characters, including a generated period, and excludes question tokens. Negative rewards are allowed. Across evaluation responses, mean final reward equals strict accuracy as a fraction minus λ times mean length.
 
-```sh
-DEEPSEEK_RECORD_DIR=/tmp/deepseek-reproduction python reasoning/training/record.py
+For format subscripts d (direct) and s (scratchpad), u is the format’s proportion and Acc its within-format accuracy:
+
+```text
+Accuracy = u_d * Acc_d + u_s * Acc_s
 ```
 
-The original recording and an independent full rerun produced identical SHA-256 hashes for all 36 unique exported checkpoints and identical generated completions at all 42 configuration/checkpoint evaluations (the shared base appears seven times). Timing fields naturally differ. `runs.json` contains configuration, initial-checkpoint hashes, per-update training logs, and evaluations at updates 0, 25, 50, 100, 150 and 200. No displayed metric is interpolated between runs. Graph lines merely connect measured checkpoints.
+Classification uses the presence of `=` before the first period, not reasoning validity. If a format has no responses, its contribution to the weighted sum is zero without inventing a conditional accuracy measurement.
 
-Run `tests/reasoning-checks.py` with Python Playwright and installed Chrome. It checks a GitHub Pages repository prefix, numerical parity, seeded autoregressive context dependence, all supported configurations, playback/pause/reset/switch races, verifiers/reward, actual mismatch labels, metric sources, reduced motion, dialog accessibility, token-layout stability, and 1440/1024/768/390px layouts. `training/validate.py` checks tensor architecture, hashes and compatibility of every checkpoint; re-verifies every stored completion and metric; independently recomputes KL from every checkpoint and its saved completions; and tests sample-normalized advantages and the direction of a real gradient update. The original Demo 1 numerical/browser suite also remains applicable.
+### Group advantages, token means and sampled KL
 
-Browser inference uses a dependency-free, KV-cached implementation of the exact two-layer architecture in `tinygpt.js`, with an error-function GELU approximation. Float64 accumulation reads original float32 weights. PyTorch logit fixtures cover the base and every final configuration; browser parity is tested rather than assumed. Generated tokens come from fresh seeded categorical softmax draws, stop at EOS or 10 characters, and run off the main thread. Token presentation respects reduced motion. Worker results and playback callbacks are rejected after reset/configuration changes. A failure shows a visible error instead of silently substituting canned outputs.
+Let B be question groups/update, G responses/group, b the group index, i or j a response index, r the selected training reward, μ the group mean, s the sample standard deviation and A the advantage:
 
-## Browser feasibility and performance
+```text
+mu[b] = (1/G) sum_j r[b,j]
+s[b] = sqrt((1/(G-1)) sum_j (r[b,j] - mu[b])^2)
+A[b,i] = (r[b,i] - mu[b]) / (s[b] + 1e-4)
+```
 
-Live inference is practical and avoids a large runtime dependency. Browser training was investigated with a separate TensorFlow.js 4.22.0 TinyGPT workload probe (`training/browser-probe.html`, not loaded by the demonstration). It validates logits and the policy-gradient loss against the PyTorch base, runs the ten batched autoregressive forward lengths for 256 completions, and differentiates the real length-normalized policy-gradient objective. It reports cold and warmed timings for WebGL and CPU. This is a workload probe, not an independently validated training implementation: it uses a recorded on-policy group and excludes reward generation, KL, clipping and resampling for its second timing. It supports the reliability decision, not a claim that browser training is impossible.
+For trainable parameters θ, the current policy is πθ. Response i in group b has T[b,i] generated tokens. Token t is y[b,i,t], and h[b,i,t] contains its question and preceding tokens. The reference π_ref is frozen and logarithms are natural. Here ell is mean token log-probability, d the reference-minus-current log-ratio, k3 a token KL estimate, K its response mean, and L the batch loss:
 
-TensorFlow.js's [official environment guide](https://www.tensorflow.org/js/guide/platform_environment) notes backend-specific behavior and warmup costs. Actual performance depends heavily on device, backend, browser and GPU availability; headless Chrome timings are not a prediction for every audience laptop. Recorded checkpoints make the full 200-update comparisons immediate and consistent on a static site. On the validation machine, headless Chrome generated responses in a median 2.8 ms (95th percentile 9.8 ms, including local checkpoint fetch when needed). The WebGL workload probe measured approximately 31.9 seconds cold, then 0.243 seconds warmed; CPU measured approximately 9.0 seconds both cold and warmed. Even warmed WebGL workloads across 200 updates would consume roughly 49 seconds before startup and omitted work. The fast playback avoids this delay. These timings are device-specific, and local HTTP fetch timings do not estimate public-network downloads. Measured results are recorded in `validation.json`.
+```text
+ell[b,i] = (1/T[b,i]) sum_t log pi_theta(y[b,i,t] | h[b,i,t])
+d[b,i,t] = log pi_ref(y[b,i,t] | h[b,i,t])
+           - log pi_theta(y[b,i,t] | h[b,i,t])
+k3[b,i,t] = exp(d[b,i,t]) - d[b,i,t] - 1
+K[b,i] = (1/T[b,i]) sum_t k3[b,i,t]
+L = (1/(B*G)) sum_b sum_i (-A[b,i]*ell[b,i] + beta*K[b,i])
+```
 
-## AI-assistance disclosure
+The loss first averages real completion tokens within each response, then weights responses equally; it does not pool all tokens into one length-weighted mean. Evaluation KL uses that same per-response token mean followed by an equal response mean, in nats/token. `record.py` uses the equivalent expression `expm1(d) - d`. At a fixed context, the k3 estimator’s expectation under current-policy tokens is the conditional current-to-reference KL; it is not exact whole-sequence KL.
 
-Suggested presentation wording: “The demonstration's interface, browser inference port, recording utilities and validation were developed with AI coding assistance. The technical foundation is our completed HW5.1 TinyGPT/RLVR notebook. Curves, checkpoints and evaluation examples come from genuine deterministic PyTorch training runs; displayed responses come from their genuine recorded evaluations, and the retained browser inference kernel is numerically validated against the trained models. This is an educational miniature, not a reproduction of DeepSeek-R1's results.”
+Sampled responses and computed advantages remain fixed when differentiating. AdamW performs the parameter update. Training skips the KL computation when β = 0, but evaluation still measures divergence. The k3 label is an estimator name, not a token index.
 
-The collection now connects the lessons with a compact four-logit versus token-generation comparison and an accessible scroll link. Each experiment leads with its investigative question; β is tied to Demo 1, and the length-shaped reward equation stays beside the relevant control. Connector refinements in Demo 1 preserve the captured sample grid while adding clear vertical corridors and a centered single-row collection bus.
+Demo 1 instead uses population standard deviation with a 10⁻¹² zero-spread threshold, exact four-category KL and plain gradient descent. Identical coefficients across the demos need not mean equal regularization strengths. Neither simplified loss implements the paper’s clipped probability-ratio GRPO objective. See [the mathematical audit](math-audit.md) and the five independently readable Math Details boxes for definitions and implementation checks.
 
-The training conditions shown before playback come directly from `assets/runs.json`: 32 training questions × 8 responses (256 completions) per update, 200 updates, the selected verifier, β, and λ. Evaluation uses 1,000 separate question draws × one completion, with repeats possible; these are not the training groups. The selected experiment explains its reward before playback. In D, only the selected verifier supplies the training rule. The instructional section compares both rules on the same completion; the training section shows only the selected rule plus actual final-answer correctness.
+## Recorded results at update 200
 
-Playback has separate Watch training/Play, Pause, Step and Reset controls. Its default cadence is 2.5 seconds between saved models, independent of reduced-motion preferences. In A–C, Step advances through updates 0, 25, 50, 100, 150 and 200; in D it advances through every ten updates. It never simulates an unsaved gradient step. Pausing permits inspection of the current recorded evaluation response in all four tabs. At the final model, the findings area shows run-specific measured results; configuration changes and Reset restore the initial observations. No weights or evaluation measurements are interpolated.
+These are measured checkpoint evaluation results, rounded for display. The source JSON retains full precision. All correctness rates use the same strict final-answer criterion. Mean training reward uses the training run’s selected reward and length penalty, not a renamed accuracy metric. Baseline evaluation is **61.8%** strict accuracy, **63.1%** loose acceptance, **50.9%** scratchpad usage, **4.972** mean tokens and zero reference KL.
 
-## Selected-verifier evaluation
+| Run | β | λ | True accuracy | Scratchpad usage | Mean tokens | KL (nats/token) | Mean training reward |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `strict` | 0.00 | 0.00 | 97.0% | 99.5% | 7.164 | 0.292175 | 0.97000 |
+| `beta025` | 0.25 | 0.00 | 91.5% | 85.8% | 6.571 | 0.122436 | 0.91500 |
+| `beta050` | 0.50 | 0.00 | 87.1% | 72.8% | 5.973 | 0.066110 | 0.87100 |
+| `beta075` | 0.75 | 0.00 | 81.7% | 70.9% | 5.880 | 0.053893 | 0.81700 |
+| `beta1` | 1.00 | 0.00 | 79.5% | 65.1% | 5.622 | 0.042188 | 0.79500 |
+| `length005` | 0.00 | 0.05 | 88.1% | 39.7% | 4.566 | 0.237094 | 0.65270 |
+| `length01` | 0.00 | 0.10 | 87.1% | 21.5% | 3.770 | 0.344586 | 0.49400 |
+| `length015` | 0.00 | 0.15 | 87.0% | 8.9% | 3.161 | 0.396420 | 0.39585 |
+| `length020` | 0.00 | 0.20 | 78.9% | 3.2% | 2.877 | 0.622960 | 0.21360 |
+| `loose` | 0.00 | 0.00 | 85.9% | 99.9% | 7.431 | 0.364562 | 0.98100 |
 
-The primary D metrics are **Responses rewarded**, **True final-answer accuracy**, and their difference in percentage points. At update 200 these remain 98.1%, 85.9%, and 12.2 percentage points for loose training; 97.0%, 97.0%, and zero for strict training. The original raw JSON `gap` remains loose-minus-strict acceptance; no original fields were modified. Reward 1 does not promise a positive advantage or increased probability: it depends on the other rewards in a training group.
+The strict control is shared by tabs A, B at β = 0, C at λ = 0, and D strict. In its final evaluation, only **5 direct responses** were recorded, with **2 correct (40%)**. Scratchpads account for **995**, with **968 correct (97.2864%)**. Their usage-weighted overall accuracy is **97%**. The direct subset is very small and does not establish a causal scratchpad advantage.
 
-## Reward Hacking refinement and reproduction
+For Reward Hacking, the actual selected-verifier comparison is:
 
-Reward Hacking alone uses `assets/reward-hacking-checkpoints.json`: 21 checkpoints at updates 0, 10, …, 200 for the loose and strict unregularized runs. The original `runs.json`, update-25 weights and evaluations, and all original assets remain unchanged; tabs A–C retain their original six frames. The extension adds 32 unique 411,648-byte weight files and 32 evaluation files (no duplicate shared weights). Recorded-response playback does not download model weights, keeping it lightweight.
+| Training verifier | Responses rewarded | True final-answer accuracy | Gap |
+| --- | ---: | ---: | ---: |
+| Loose | 98.1% | 85.9% | 12.2 percentage points |
+| Strict | 97.0% | 97.0% | 0 percentage points |
 
-`training/extend_checkpoints.py` loads the original float32 base and reruns the unchanged training procedure. It saves/restores the training RNG through the original evaluation utility. Before publishing additional files locally, it compares all ten original nonbase checkpoint hashes, full evaluation files, and both 200-entry training histories exactly. All comparisons passed. The metadata includes these comparisons; it does not replace original provenance. Re-run with the existing PyTorch environment: `python reasoning/training/extend_checkpoints.py`.
+The strict-run raw loose acceptance is 97.4%; it is not the selected strict-verifier reward curve. All rates use the same 1,000 rows at that checkpoint. The completed notebook’s separate strict evaluation of 89.8% is not substituted for the matched-completion loose-run accuracy of 85.9%.
 
-The verifier lesson uses the exact user-approved order in `assets/verifier-examples.json`, verified by `training/curate_verifiers.py` against original source rows and the existing `homework.py` verifiers. The active collection has 17 loose-only accepts, two both-accepts and one both-reject; all 20 have intermediate arithmetic and integer final answers. The exact approved list has 17 questions without a zero operand, rather than the brief’s stated 16; examples 3, 9 and 17 contain zero. No example was changed to force that count. Example 6’s exact source match is zero-based row 19. All other supplied row indices match.
+Preserved legacy configurations, not current slider options:
 
-Only the lesson’s rendered responses omit the terminal period. The raw recorded completion, source hashes and verifier input keep the period intact; all other generated characters are preserved. The navigation note explains this display convention. Card and navigation slots remain stable across examples. Full provenance and the verified source table are in [the approved-example validation report](approved-examples-validation.md). These curated examples are never used to estimate rates or replace the unfiltered training playback.
+| Run | β | λ | True accuracy | Scratchpad usage | Mean tokens | KL (nats/token) | Mean training reward |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `beta02` | 0.20 | 0.00 | 92.5% | 83.9% | 6.469 | 0.134380 | 0.92500 |
+| `length002` | 0.00 | 0.02 | 88.1% | 50.0% | 5.023 | 0.257721 | 0.78054 |
 
-The separate training section samples an evaluation row using `evaluationIndex(step, ordinal, n)` in `reward-hacking.js`. This fixed integer hash depends only on the update number, requested response ordinal and evaluation length—not correctness, reward, completion format or training rule. The same step and ordinal select the same question index across the strict/loose runs. There is no additional response-sampling control; playback uses ordinal zero at each checkpoint. These are recorded evaluation responses, not causal training samples or live browser inference. Full metrics use all 1,000 completions, including malformed responses. The fixed 200-update, single-seed and in-distribution evaluation limitations remain unchanged.
+The final results illustrate incentives in these runs. They do not imply monotonic trends at every checkpoint or universal effects of increasing β or λ.
 
-`tests/reward-hacking-checks.py` verifies curated provenance, every extended checkpoint hash and evaluation rate, independent navigation, selected-rule scoring, unfiltered selection, metric/graph alignment, pause/reset behavior, and preserved tabs A–C. `tests/cumulative-checks.py` covers Demo 1’s cumulative counts and shared scale.
+## Provenance, reproducibility and limitations
 
-## Current Reward Hacking presentation
+[notebook-provenance.json](training/notebook-provenance.json) retains the archived notebook hash and extraction record. [homework.py](training/homework.py) preserves the training extract. An independently inspected completed notebook corroborates the answer parser, reward, token log-probabilities, advantage normalization and GRPO loss, ignoring comments/docstrings, and independently confirms AdamW, RL learning rate and clipping. **Its file hash differs from the archived hash, so exact notebook file identity remains unverified.** Historical hashes and that limitation remain in [math-audit.md](math-audit.md). The notebook itself is not redistributed.
 
-The approved verifier lesson is unchanged. Training now starts with verifier-choice buttons, the exact rule description, compact conditions, playback controls, an update counter and empty graph axes. Watch Training begins at the shared pretrained checkpoint (update 0). Step advances to the next genuine checkpoint; Before Training and After Training explicitly inspect the endpoints. Watch retains the 2.5-second checkpoint cadence. Reset and switching verifiers clear the displayed response, metrics and curves. No optimizer runs in the browser.
+Recording and verification sources are retained:
 
-The graph is **Reward versus true accuracy**. The solid 7px periwinkle curve is Responses rewarded under the selected verifier. A 4px pink dashed curve, drawn afterward, shows True final-answer accuracy. Strict-run coordinates coincide exactly; no values or curve positions are offset. Plot height is 330px, 65% above the previous 200px display. Default notes are limited to the experimental disclosure and a measured final conclusion. Configuration, provenance, evaluation details, per-response explanations and scientific qualifications remain in the Math Details popup.
+| Source | Role |
+| --- | --- |
+| [record.py](training/record.py) | Original pretraining, seven RL configurations, exports and isolated evaluations. |
+| [expand_configurations.py](training/expand_configurations.py) | Additional KL/length configurations with matched settings. |
+| [extend_checkpoints.py](training/extend_checkpoints.py) | Initial Reward Hacking ten-update recordings, preserving original checkpoints. |
+| [record_dense_kl.py](training/record_dense_kl.py) | Five-update evaluations for all five KL configurations. |
+| [record_dense_all.py](training/record_dense_all.py) | Uniform five-update playback schedules across all ten current configurations. |
+| [validate.py](training/validate.py), [validate_expanded.py](training/validate_expanded.py) | Architecture, numerical parity, recorded outcomes and expanded-run verification. |
+| [validate_dense_kl.py](training/validate_dense_kl.py), [validate_dense_all.py](training/validate_dense_all.py) | Reload saved weights and reproduce genuine checkpoint completions and metrics. |
+| [validate_strategy_metrics.py](training/validate_strategy_metrics.py) | Recompute format usage, conditional accuracy and shaped-reward summaries. |
 
-See [the usability validation report](usability-validation.md) for behavior, file preservation and browser results.
+The existing [all-checkpoint verification record](assets/all-checkpoint-validation.json) documents **400 trained checkpoints and 400,000 byte-identical regenerated evaluation completions**, with original histories reproduced and RNG preserved. [KL verification](assets/kl-checkpoint-validation.json), [expanded-run verification](assets/expanded-validation.json), [architecture/parity fixtures](assets/parity.json), and [strategy verification](strategy-metrics-validation.json) remain intact. Historical validation records are evidence of those runs, not newly executed experiments on every documentation edit.
 
-## Unified four-tab structure and provisional candidates
+Scientific limitations:
 
-All four tabs now separate conceptual examples from recorded training. A–C use 20 **provisional** candidate sets each, pending explicit user approval. They are not finalized. [Review every exact completion, source record, configuration, checkpoint, token count and KL value](candidate-examples-review.md). The approved D manifest and conceptual lesson remain unchanged.
+- The model is an educational miniature trained on synthetic arithmetic, not DeepSeek-R1 weights.
+- Both formats are present in pretraining, with unequal teacher correctness. Format usage does not establish reasoning emerging from scratch or a causal benefit of scratchpads.
+- These are single-seed, in-distribution observations with repeated questions and only one completion per evaluation draw, not confidence-bounded generalization results.
+- Final-answer correctness does not certify intermediate reasoning. Incorrect reasoning alone does not prove intentional exploitation.
+- Curated examples and filtered false positives are selected illustrations. Their frequency on screen is not a frequency estimate.
+- The loose substring verifier illustrates a flawed reward signal; it does not reproduce the paper’s process-reward-model experiments.
 
-A inspects the same strict/no-penalty run regardless of Direct, Scratchpad or Both selection. The usage bar and overall pink dashed accuracy curve always use the full evaluation. Conditional accuracy divides correct responses in that format by its count. Very small counts are flagged; zero-denominator rates are unavailable and their curves have gaps. The final unregularized evaluation has only five direct responses (40% correct), compared with 995 scratchpad responses (97.2864% correct). Their usage-weighted mixture is 97% overall. This is not evidence that scratchpads causally improve accuracy or emerged from scratch.
+## Validation and reproducibility
 
-B now selects β = 0, 0.25, 0.50, 0.75, 1.00 using a numerical slider (midpoint 0.50). Five-way provisional candidate sets use matched question indices at update 200, include realistic individual-response variation, and label KL as a whole-checkpoint evaluation estimate. C’s conceptual λ slider continuously re-scores fixed responses from 0 to 0.20 in steps of 0.01. Its training slider selects only the recorded λ = 0, 0.05, 0.10, 0.15, 0.20 runs, with midpoint 0.10. Legacy β = 0.20 and λ = 0.02 runs remain preserved in the assets. Original token counts include the terminal period even when the period is omitted from conceptual displays. Final reward can be negative; mean final reward is accuracy minus λ times mean token length.
+For local serving and optional Playwright setup, follow [the collection instructions](../README.md#local-setup-and-validation). Current focused suites include:
 
-Watch Training starts with the initial recorded checkpoint, Play resumes, Step moves to the next genuine checkpoint, Reset hides the training card, and Before Training/After Training inspect the actual endpoints. A and C retain updates 0/25/50/100/150/200; B uses genuine every-five-update evaluations filtered by the shared 5/10/25/50 selector (default 10); D retains its genuine every-ten-update sequence. Usage-bar width interpolation is presentation only; all labels, numerical values and graph points refer to measured checkpoints.
+```bash
+# From deepseek-r1/, with Playwright and Google Chrome available:
+python tests/math-popup-format-checks.py
+python tests/evaluation-selection-checks.py
+python tests/false-positive-default-checks.py
+python tests/demo2-continuous-checks.py
+python tests/training-selection-checks.py
+python tests/shared-interval-checks.py
+python tests/reasoning-checks.py
+node tests/evaluation-samples-checks.mjs
+node tests/recorded-clock-checks.mjs
+```
 
-`recorded-labs-core.js` derives rates directly using the unchanged verifier and scratchpad classifier. `training/validate_strategy_metrics.py` independently verifies all 66 strict-verifier configuration/checkpoint summaries, original flags/lengths, reward means and the weighted identity. [Derived validation data](strategy-metrics-validation.json) are separate from the original records.
+Browser tests check genuine source rows, stable/fresh display selections, filter boundaries, all interval presets, real graph endpoints, pause/resume, reset, reduced motion, mathematical rendering and responsive layouts. Retained inference tests check numerical parity and genuine autoregressive context dependence without implying that the instructional playback generates responses live.
 
-The browser inference kernel and workers are unchanged and remain available for numerical/autoregressive validation; the current educational UI uses recorded evaluations. See [the four-tab implementation report](four-tab-validation.md) for tests and limitations.
+Optional PyTorch verification uses the pinned [recording requirements](training/requirements.txt). For example, `python reasoning/training/validate_dense_all.py` from the collection directory reloads the saved models and regenerates evaluations; it does not retrain. Validation utilities can write verification reports and temporary evaluation files. Recording scripts perform training and write assets and are separate from routine viewing and browser testing.
 
-## Math Details and walkthrough framing
+Preserved detailed reports:
 
-All four tabs use the same dark Math Details modal, with tab-specific equations, the preserved shared mathematical background, and the full experimental methodology. Close, Escape, and backdrop dismissal are supported. See [viewport and modal validation](viewport-modal-validation.md).
+- [Mathematics, notebook corroboration and notation](math-audit.md).
+- [Dense playback/evaluation validation](dense-evaluation-validation.md) and [uniform evaluation reproduction](uniform-evaluation-validation.md).
+- [Expanded configurations](expanded-configurations-validation.md) and [original KL comparison validation](kl-comparison-validation.md).
+- [Curated source review](candidate-examples-review.md) and [approved Reward Hacking source validation](approved-examples-validation.md). Current manifests remain the authority for exact content, ordering and review status.
+- [Original numerical/performance results](validation.json), [four-tab validation](four-tab-validation.md), [usability validation](usability-validation.md), [modal/viewport validation](viewport-modal-validation.md) and [presentation refinement validation](refinement-validation.md).
 
-## Expanded coefficient experiments
+These reports and screenshots preserve historical verification states; earlier checkpoint counts, UI descriptions and timings in them need not describe the current interface. Their underlying experimental and provenance records have not been discarded.
 
-Five additional runs use the identical audited pipeline, pretrained checkpoint, frozen reference, seeds, optimizer, sampling, evaluation and checkpoint schedule; only β or λ differs. All seven original runs and 142 original asset files are preserved. See [the results and validation report](expanded-configurations-validation.md) and [provisional comparison candidates](candidate-examples-review.md).
+## AI-assisted development disclosure
 
-## KL strength comparisons
-
-Tabs B and C compare recorded configurations within Watch Training. Each accuracy graph now has a Compare All checkbox synchronized with the checkbox on its KL or mean-length graph. When disabled, accuracy shows the selected coefficient's solid curve and the selected run's pink dashed true-accuracy curve. When enabled, the other four coefficient curves also appear as dashed lines in the same blue-to-purple colors used by the companion graph. Both selected curves use the identical recorded final-answer correctness rate. The thin solid coefficient curve is drawn first and the pink dashes last, with no data offsets. These are redundant views of the same metric, not distinct rewards. Length-adjusted reward remains a separate metric. All curves use genuine measured checkpoints at the selected evaluation interval. See [checkpoint validation](uniform-evaluation-validation.md).
-
-## Synchronized KL training graph
-
-Tab B’s training KL plot now shows all five primary β configurations through the current optimizer update, using the same coefficient colors and shared axis scale. The selected coefficient is emphasized with a 3.5px solid line; other curves remain 3px, dashed, and fully visible. Before Training/Reset show the genuine update-0 baselines, and After Training shows the complete recorded trajectories. Selected responses, usage and accuracy still come from the slider-selected run. There is no standalone third comparison section. The synchronized accuracy comparison uses the same selected run, shared interval, playback coordinate, and comparison setting. See [current dense graph validation](dense-evaluation-validation.md).
-
-## Uniform KL evaluations and continuous graph reveals
-
-All five KL trajectories were reproduced from the same pretrained weights with unchanged seeds, optimizer, learning rate, generation and evaluation settings. The added evaluations preserve RNG state; every original optimizer-history entry, checkpoint and metric matches. `assets/kl-checkpoints.json` contains the 41-frame schedules. `training/record_dense_kl.py` records them; `training/validate_dense_kl.py` reloads all 200 non-base checkpoints and reproduces their 200,000 completions exactly.
-
-The Tab B evaluation interval defaults to 10 updates and offers 5, 10, 25 and 50. It filters genuine archived evaluations, never the optimizer budget. Changing it pauses playback and selects the latest available checkpoint at or before the current update. Metrics, response cards, usage and graph points all follow that checkpoint.
-
-All Demo 2 training plots retain their SVG axes and curve nodes and use one shared pausable linear reveal clock per controller. A horizontal mask moves continuously between genuine measured endpoints; numeric values, tooltip values and marker locations remain actual measurements. Before/After and reduced motion show exact endpoints immediately. Checkpoint spacing follows the selected evaluation interval. [Full training, data and browser validation](dense-evaluation-validation.md).
-
-## Continuous graph playback and interpretation
-
-All four tabs use one linear 0–200 presentation timeline, taking approximately 50 seconds for a complete automatic run. Recorded evaluations are preloaded before the clock starts. Checkpoint transitions do not restart the clock or add per-checkpoint holds. Graph paths retain straight segments through recorded measurements. Cards, counters, usage counts, and numeric metrics change only when the timeline reaches an actual checkpoint. Usage-bar widths interpolate only for visual continuity and use that same clock. Pause freezes all these visual changes, and Resume continues from the paused position. Manual Step jumps directly to the next selected recorded checkpoint. Changing the interval pauses and maps the visual position to the preceding available measurement.
-
-Short interpretations appear beneath each training graph. The scratchpad observation is explicitly limited to this recorded run. KL and length explanations describe incentives and possible trade-offs rather than monotonic or universal outcomes. The strict-verifier caption explains coincident reward and accuracy curves. Selected coefficient values remain on their sliders and in bold, series-colored legends rather than repeated graph badges. Selected comparison lines use thin 3.5px solid strokes, other configurations use 3px dashed strokes, and the selected accuracy's 2.8px pink dashes are drawn last so coincident curves remain distinguishable. No coordinates are offset.
-
-`tests/demo2-continuous-checks.py` checks measured endpoints, checkpoint crossings, constant clock velocity, pause/resume, discrete stepping, parameter selection, Compare All, reset, final completion, and desktop/mobile layout. `tests/recorded-clock-checks.mjs` checks the clock independently. All original evaluation files, model weights, curated examples, and training functions remain unchanged.
-
-Watch Training renders the initial recorded response and metrics before smoothly scrolling the playback controls near the viewport top. Automatic playback starts after the initial scroll settles. Resume and checkpoint updates never refocus the page, and users remain free to scroll. Reduced-motion preferences use immediate positioning. `tests/training-focus-checks.py` covers all four tabs at desktop and mobile widths.
+ChatGPT and Codex assisted with interface code, explanations, the browser inference port, recording utilities and validation tooling. Development involved iterative human review, mathematical verification against the preserved homework extract and completed notebook, and numerical/browser testing. Curves, checkpoints and completions come from actual experiments. AI assistance does not establish mathematical correctness by itself or make these simplified experiments a reproduction of DeepSeek-R1’s results.

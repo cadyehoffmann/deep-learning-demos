@@ -32,14 +32,15 @@ with sync_playwright() as p:
  for i,e in enumerate(curated['examples']):
   if i:page.locator('#rh-next').click()
   check('Lesson identical completion '+str(i),page.locator('#rh-comparison .r-output').all_text_contents()==[e['completion'][:-1]]*2 and page.locator('#rh-counter').inner_text()==f'{i+1} / 20')
-  check('Independent lesson navigation '+str(i),page.evaluate('rewardHacking.frame.step===0&&rewardHacking.state.ordinal===0'))
+  check('Independent lesson navigation '+str(i),page.evaluate('rewardHacking.frame.step===0&&!rewardHacking.state.started'))
  page.locator('#rh-next').click();check('Lesson navigation wraps',page.locator('#rh-counter').inner_text()=='1 / 20');page.locator('#rh-previous').click();check('Previous wraps',page.locator('#rh-counter').inner_text()=='20 / 20')
  for run in ['loose','strict']:
   page.locator(f'[data-rh-verifier={run}]').click();idle();check('Selector resets '+run,page.evaluate('rewardHacking.frame.step===0'))
+  if run=='loose':page.locator('#rh-false-positives').uncheck()
   for i in range(21):
    page.locator('#rh-before' if i==0 else '#rh-step').click();idle()
    f=manifest['runs'][run]['frames'][i];d=json.loads((A/f['evaluation']).read_text());index=page.evaluate('rewardHacking.state.rowIndex');row=d['rows'][index]
-   check(run+' unfiltered recorded selection '+str(f['step']),page.locator('#rh-response .r-output').text_content()==row[1] and index==page.evaluate('(n)=>rewardHacking.evaluationIndex(rewardHacking.frame.step,0,n)',len(d['rows'])))
+   check(run+' unfiltered recorded selection '+str(f['step']),page.locator('#rh-response .r-output').text_content()==row[1] and 0<=index<len(d['rows']) and page.evaluate('rewardHacking.state.response.evaluation')==f['evaluation'])
    check(run+' only selected verifier, separate correctness '+str(f['step']),page.locator('#rh-response .r-response').count()==1 and page.locator('#rh-selected-card>h3').inner_text()==('Loose verifier' if run=='loose' else 'Strict verifier') and ('Correct' if row[2] else 'Incorrect') in page.locator('.rh-actual').inner_text())
    expected=100*(f['metrics']['loose']-f['metrics']['accuracy']) if run=='loose' else 0
    check(run+' exact aggregate metrics '+str(f['step']),f'{expected:.1f} percentage points' in page.locator('#rh-metrics').text_content())

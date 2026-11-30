@@ -9,7 +9,7 @@ export class WalkthroughCamera{
   window.addEventListener('keydown',event=>{if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(event.key)&&!event.target.closest('input,textarea,select,[contenteditable]')&&!(event.key===' '&&event.target.closest('button,a')))this.yieldScroll();},{passive:true});
   window.addEventListener('pointerdown',event=>{if(event.clientX>=document.documentElement.clientWidth-1)this.yieldScroll();},{passive:true});
  }
- reset(){cancelAnimationFrame(this.focusHandle);this.userControlled=false;this.step=0;this.reverse=false;this.stationary=false;this.comparisonPlan=null;this.plan=null;this.key=null;this.returnPlan=null;this.last=-1;this.dirty=true;this.setScale(1);this.flow.removeAttribute('data-viewport-fit');this.viewport.style.minHeight='';this.clip();}
+ reset(){cancelAnimationFrame(this.focusHandle);this.userControlled=false;this.step=0;this.reverse=false;this.stationary=false;this.comparisonPlan=null;this.updatePlan=null;this.plan=null;this.key=null;this.returnPlan=null;this.last=-1;this.dirty=true;this.setScale(1);this.flow.removeAttribute('data-viewport-fit');this.viewport.style.minHeight='';this.clip();}
  setScale(scale,offset=0){this.scale=scale;this.offset=offset;this.flow.style.transform=`translateY(${offset}px) scale(${scale})`;this.clip();}
  clip(){const r=this.viewport.getBoundingClientRect(),toolbar=this.toolbar.getBoundingClientRect(),story=document.getElementById('stage-story').getBoundingClientRect(),top=Math.max(r.top,toolbar.bottom,story.bottom);this.viewport.style.setProperty('--camera-clip-top',Math.max(0,Math.min(r.height,top-r.top))+'px');}
  // User scroll input takes precedence over all camera-follow routines until the
@@ -70,11 +70,11 @@ export class WalkthroughCamera{
  }
  visibleTogether(){const base=this.flow.getBoundingClientRect(),bar=this.toolbar.getBoundingClientRect();return [1,2].every(step=>{const box=this.bounds(step);return base.top+box.top*this.scale>=Math.max(0,bar.bottom)&&base.top+box.bottom*this.scale<=innerHeight&&base.left+box.left*this.scale>=0&&base.left+box.right*this.scale<=innerWidth;});}
  // Preserve the source scroll range while a reverse render removes later boxes.
- begin(step,key,{reverse=false}={}){this.viewport.style.minHeight=this.viewport.getBoundingClientRect().height+'px';this.reverse=reverse;this.stationary=step<=2&&this.step<=2;if(!this.stationary&&!this.userControlled)window.scrollTo({top:scrollY,behavior:'instant'});this.step=step;this.key=key;this.comparisonPlan=null;this.plan=null;this.returnPlan=null;this.last=-1;this.dirty=true;}
+ begin(step,key,{reverse=false}={}){this.viewport.style.minHeight=this.viewport.getBoundingClientRect().height+'px';this.reverse=reverse;this.stationary=step<=2&&this.step<=2;if(!this.stationary&&!this.userControlled)window.scrollTo({top:scrollY,behavior:'instant'});this.step=step;this.key=key;this.comparisonPlan=null;this.updatePlan=null;this.plan=null;this.returnPlan=null;this.last=-1;this.dirty=true;}
  invalidate(){this.dirty=true;}
  frame(step,key,p,transition,moving){
   if(!this.enabled()||this.returnPlan)return;if(step!==this.step||key!==this.key)this.begin(step,key);
-  if(!moving||this.userControlled)return;
+  if(!moving||this.userControlled||step===4&&this.updatePlan)return;
   if(this.stationary){
    this.plan={finished:true,stationary:true};this.dirty=false;this.last=p;this.flow.dataset.viewportFit='fit';return;
   }
@@ -119,24 +119,32 @@ export class WalkthroughCamera{
   const lower=between(plan.top,plan.lower,ease((p-.44)/.28)),to=p<.8?lower:between(plan.lower,plan.bottom,ease((p-.8)/.17));window.scrollTo({top:to,behavior:'instant'});
  }
  followUpdate(p,moving){
-  // Tall mobile updates retain readable equations, then follow the paired policy bars.
-  if(!this.enabled()||this.userControlled||this.step!==4||!moving||this.reduced()||!this.plan?.finished||!this.plan.fallback||this.returnPlan)return;
-  const bottom=this.plan.base+this.plan.box.bottom*this.scale-innerHeight+16;
-  window.scrollTo({top:between(this.plan.to,Math.max(this.plan.to,bottom),ease((p-.18)/.34)),behavior:'instant'});
+  // Preserve the entry transition, then frame the complete four-category comparison.
+  if(!this.enabled()||this.userControlled||this.step!==4||!moving||p<.70||!this.plan?.finished||this.returnPlan)return;
+  const heading=document.getElementById('update-visualization-title'),feedback=document.getElementById('feedback'),top=this.local(heading).top,bottom=this.local(feedback).bottom,bar=this.toolbar.getBoundingClientRect().height,pad=16,space=innerHeight-bar-2*pad;
+  const height=bottom-top,scale=height<=space?Math.min(1,(innerWidth-2*pad)/this.local(document.getElementById('update-node')).width):1;
+  const base=this.flow.getBoundingClientRect().top+scrollY-this.offset,to=Math.max(0,base+top*scale-bar-pad);
+  if(!this.updatePlan)this.updatePlan={from:scrollY,scale:this.scale,offset:this.offset,last:-1};
+  const plan=this.updatePlan;if(plan.finished||p<=plan.last)return;plan.last=p;
+  const t=this.reduced()?1:ease((p-.70)/.14),nextScale=between(plan.scale,scale,t),desired=between(plan.from-plan.offset,to,t);
+  this.viewport.style.minHeight=Math.max(this.flow.offsetHeight,to+innerHeight-(this.viewport.getBoundingClientRect().top+scrollY))+'px';
+  this.setScale(nextScale,scrollY-desired);
+  if(t===1){this.setScale(scale);window.scrollTo({top:to,behavior:'instant'});plan.finished=true;}
  }
  returnAlong(p,path,moving){
   if(!this.enabled()||this.userControlled||!moving)return;
   if(!this.returnPlan||this.dirty){
-   const base=this.flow.getBoundingClientRect().top+scrollY-this.offset,q=this.local(document.getElementById('question-node')),bar=this.toolbar.getBoundingClientRect().height,policy=document.querySelector('.training-panel').getBoundingClientRect();
+   const base=this.flow.getBoundingClientRect().top+scrollY-this.offset,q=this.local(document.getElementById('question-node')),bar=this.toolbar.getBoundingClientRect().height,dock=Math.max(0,this.round.getBoundingClientRect().top+scrollY+this.round.clientTop+parseFloat(getComputedStyle(this.round).paddingTop)-8);
    const a=path.getPointAtLength(0),b=path.getPointAtLength(path.getTotalLength());
-   this.returnPlan={from:scrollY,to:base+q.top-bar-28,policy:Math.max(0,scrollY+policy.top-bar-16),scale:this.scale,startY:a.y,endY:b.y,last:-1};this.dirty=false;
+   this.returnPlan={from:scrollY,to:base+q.top-bar-28,dock,scale:this.scale,startY:a.y,endY:b.y,last:-1};this.dirty=false;
   }
   const plan=this.returnPlan;if(p<=plan.last)return;plan.last=p;
-  if(this.reduced()){if(p===1){this.setScale(1);window.scrollTo({top:plan.policy,behavior:'instant'});}return;}
+  if(this.reduced()){if(p===1){this.setScale(1);this.viewport.style.minHeight='';window.scrollTo({top:plan.dock,behavior:'instant'});}return;}
   const pathProgress=clamp(p/.8),t=ease(pathProgress),point=path.getPointAtLength(path.getTotalLength()*t),fraction=clamp((plan.startY-point.y)/Math.max(1,plan.startY-plan.endY)),toQuestion=between(plan.from,plan.to,fraction);
-  this.setScale(between(plan.scale,1,fraction));window.scrollTo({top:p<.8?toQuestion:between(plan.to,plan.policy,ease((p-.8)/.2)),behavior:'instant'});
+  this.setScale(between(plan.scale,1,fraction));window.scrollTo({top:p<.8?toQuestion:between(plan.to,plan.dock,ease((p-.8)/.2)),behavior:'instant'});
+  if(p===1)this.viewport.style.minHeight='';
  }
- resize(moving){this.invalidate();if(!moving&&!this.userControlled&&this.enabled()&&this.plan?.finished&&!this.returnPlan&&!this.stationary){const fit=this.fit(this.step);this.setScale(fit.scale);window.scrollTo({top:fit.to,behavior:'instant'});this.plan=null;}}
+ resize(moving){this.invalidate();if(!moving&&!this.userControlled&&this.enabled()&&this.plan?.finished&&!this.returnPlan&&!this.stationary){if(this.step===4&&this.updatePlan?.finished){this.updatePlan=null;this.followUpdate(1,true);return;}const fit=this.fit(this.step);this.setScale(fit.scale);window.scrollTo({top:fit.to,behavior:'instant'});this.plan=null;}}
  enter(){this.ready();}
  ready(){this.reset();}
 }

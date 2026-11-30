@@ -72,3 +72,9 @@ export async function focusTrainingPlayback(toolbar){
   requestAnimationFrame(settled);
  });
 }
+
+// Endpoint shortcuts reflect measured checkpoint state, never the last clicked button.
+export function selectTrainingEndpoints(before,after,step,position,playing,finalStep){
+ before.setAttribute('aria-pressed',String(!playing&&step===0&&position===0));
+ after.setAttribute('aria-pressed',String(!playing&&step===finalStep&&position===finalStep));
+}

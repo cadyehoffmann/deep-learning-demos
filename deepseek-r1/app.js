@@ -19,8 +19,8 @@ let selected=0,progress=1,activity='idle',batchHandle=0,generation=0;
 let responseRound=null,poolRound=null;
 const CAMERA_MS=1750,UPDATE_MS=18000; // 500 ms out, 600 ms pan, 650 ms in.
 const camera=new WalkthroughCamera({flow:$('flow-space'),toolbar:document.querySelector('#round-view .walk-toolbar'),round:$('round-view'),enabled:()=>activity==='watch',reduced:reducedMotion});
-const toolbar=document.querySelector('.walk-toolbar'),toolbarSlot=document.createElement('div');toolbarSlot.id='walk-toolbar-slot';toolbar.before(toolbarSlot);toolbarSlot.append(toolbar);
-new ResizeObserver(()=>{const height=toolbar.getBoundingClientRect().height;$('round-view').style.setProperty('--walk-toolbar-height',height+'px');if(toolbar.classList.contains('returning-toolbar'))toolbarSlot.style.height=height+'px';camera.invalidate();}).observe(toolbar);
+const toolbar=document.querySelector('#round-view .walk-toolbar');
+new ResizeObserver(()=>{const height=toolbar.getBoundingClientRect().height;$('round-view').style.setProperty('--walk-toolbar-height',height+'px');camera.invalidate();}).observe(toolbar);
 const phase=(p,start=0,end=1)=>{const t=Math.max(0,Math.min(1,(p-start)/(end-start)));return t*t*(3-2*t);};
 function reveal(element,shown){element.classList.toggle('stage-pending',!shown);element.setAttribute('aria-hidden',String(!shown));element.inert=!shown;}
 // The complete comparison stays anchored inside the existing calculation node.
@@ -38,7 +38,7 @@ function advanceWalkthrough(){
  while(stage()<target)training.next();
  if(next===5){camera.returnPlan=null;camera.invalidate();}else{if(next===4){policyUpdate.begin();playback.durations[5]=UPDATE_MS;}camera.begin(walkthroughStep(),training.current);}playback.durations[2]=2300+(camera.stationary?0:CAMERA_MS);renderRound();
 }
-const playback=new Playback({advance:advanceWalkthrough,frame:animate,changed:playbackChanged,stage,mode:()=>'round',lastStage:6,endHolds:{5:5000},durations:[900,3050,4050,2500,13750,UPDATE_MS,3000]});
+const playback=new Playback({advance:advanceWalkthrough,frame:animate,changed:playbackChanged,stage,mode:()=>'round',lastStage:6,endHolds:{5:2500},durations:[900,3050,4050,2500,13750,UPDATE_MS,3000]});
 window.deepseek={training,playback,mathStatus,camera,get activity(){return activity;},get walkthroughStep(){return walkthroughStep();}};
 $('policy-bars').innerHTML=policyRows();
 function changeText(delta){return (Math.abs(delta)<.05?'±0.0':(delta>0?'↑ +':'↓ −')+Math.abs(delta).toFixed(1))+' percentage points';}
@@ -47,13 +47,7 @@ function configure(){
  training.configure({group:Number($('group').value),rate:LEARNING_RATE,beta:Number($('beta').value),example:'sample'});
  for(const id of ['group','beta'])$(id+'-value').textContent=$(id).value;
 }
-function syncToolbar(){
- const height=toolbar.getBoundingClientRect().height,relative=$('relative').getBoundingClientRect(),question=document.querySelector('.training-panel .question').getBoundingClientRect();
- const returning=!$('round-view').hidden&&walkthroughStep()===5&&relative.bottom>height&&question.top<=height+64&&(activity==='watch'||$('reasoning').getBoundingClientRect().top>=innerHeight);
- if(returning&&!toolbar.classList.contains('returning-toolbar'))toolbarSlot.style.height=height+'px';
- toolbar.classList.toggle('returning-toolbar',returning);toolbarSlot.classList.toggle('returning-slot',returning);if(!returning)toolbarSlot.style.height='auto';
-}
-window.addEventListener('scroll',()=>{syncToolbar();camera.clip();},{passive:true});
+window.addEventListener('scroll',()=>camera.clip(),{passive:true});
 // Walk up from the walkthrough and suspend every following layout sibling.
 // Preserve prior visibility/inert state so finishing or exiting restores the article.
 const suspendedContent=new Map();
@@ -80,7 +74,6 @@ function controls(){
   const unavailable=$(link.hash.slice(1)).closest('section').hidden;
   link.setAttribute('aria-disabled',String(unavailable));link.tabIndex=unavailable?-1:0;
  }
- syncToolbar();
  for(const id of ['watch','train','group','beta'])$(id).disabled=busy;
  $('math-details').disabled=busy;
  $('round-controls').hidden=false;reveal($('round-controls'),open);
@@ -88,8 +81,8 @@ function controls(){
  $('play').textContent=done?'Replay round':playback.playing?'Pause':playback.progress<1&&!playback.animating?'Resume playback':'▶ Play automatically';
  $('play').setAttribute('aria-pressed',String(playback.playing));
  $('previous').disabled=!open||activity==='batch'||walkthroughStep()<=1||playback.playing||playback.animating;
- $('next').disabled=!open||activity==='batch'||playback.playing||playback.animating||done;
- $('next').textContent=walkthroughStep()===0?'Start step-by-step →':walkthroughStep()===5?'Finish round →':walkthroughStep()===4&&playback.progress<1?'Finish policy update →':'Next step →';
+ $('next').disabled=!open||activity==='batch'||playback.playing||playback.animating;
+ $('next').textContent=done?'Next Round →':walkthroughStep()===0?'Start step-by-step →':walkthroughStep()===5?'Finish round →':walkthroughStep()===4&&playback.progress<1?'Finish policy update →':'Next step →';
  $('playback-or').style.visibility=walkthroughStep()===0?'visible':'hidden';
  $('playback-or').setAttribute('aria-hidden',String(walkthroughStep()!==0));
  $('reset-round').disabled=!open||activity==='batch';
@@ -234,7 +227,9 @@ $('previous').addEventListener('click',()=>{
  renderRound();playback.show(true,{duration:camera.stationary?1:CAMERA_MS});
 });
 $('next').addEventListener('click',()=>{
- if(activity!=='watch'||$('next').disabled)return;
+ if($('next').disabled)return;
+ if(activity==='idle'&&walkthroughStep()===5){watchRound();return;}
+ if(activity!=='watch')return;
  playback.pause();camera.guide();if(walkthroughStep()===0)camera.focus();
  if(walkthroughStep()===4&&playback.progress<1){playback.resume();}
  else if(walkthroughStep()<5)playback.step();
@@ -273,7 +268,7 @@ function renderCalculation(r,s,stats){
  if(poolRound!==r&&s>=1){poolRound=r;$('reward-pool').innerHTML=r.rewards.map((v,i)=>`<span class="reward-token" data-sample="${i+1}" data-reward="${v}" aria-label="Response ${i+1}: reward ${v}" style="--series:${v>=.5?'var(--green)':'var(--red)'}">${v}</span>`).join('');}
  if(s===0){poolRound=null;$('reward-pool').replaceChildren();}
  const stories=[
-  r.number===1?'Start with one question and four possible answers. The policy gives each answer a chance of being chosen.':'Start another round with the probabilities learned so far.',
+  r.number===1?'Start with one question and four fixed response categories. Sample responses using their probabilities.':'Start another round with the probabilities learned so far.',
   'Generate several answers using the current policy. More probable answers are more likely to appear.',
   'Check the final answer. Correct answers receive a reward of 1; incorrect answers receive 0.',
   'Find the average reward (μ) and the spread of rewards (standard deviation, σ). These let us compare each response with its group.',
@@ -330,7 +325,7 @@ function animate(p){
  const policyBlend=policyUpdate.reveal(s,visual),after=s>=5&&r.committed&&(s>5||policyBlend>0);
  if(activity==='watch'){displayPolicy(after?r.afterMetrics:r.beforeMetrics,r.beforeMetrics,s===5?policyBlend:1);$('completed').textContent=training.history.length-(r.committed&&s<5?1:0);}
  policyUpdate.frame(r,policyBlend);
- if(s===5&&!camera.userControlled)policyUpdate.follow(content,playback.animating);
+ if(s===5){policyUpdate.follow(content);camera.followUpdate(content,playback.animating);}
 
  $('connections').querySelectorAll('.signal').forEach(e=>{
   const path=e.previousElementSibling,role=path.dataset.role;

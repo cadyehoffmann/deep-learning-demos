@@ -113,3 +113,11 @@
 #strategy-labs .r-legend>[data-series="overall"]::before{border-top-width:2.8px}
 
 #strategy-labs[data-lab="B"] .r-legend,#strategy-labs[data-lab="C"] .r-legend{font-size:14px;flex-wrap:wrap;gap:8px 14px}
+
+#reasoning .lab-shortcuts button[aria-pressed="true"]{background:var(--blue);color:var(--accent-ink);border-color:var(--blue)}
+
+#reward-hacking .rh-sample-options{margin:10px 0 12px;font-size:16px;line-height:1.4}
+#reward-hacking .rh-sample-options label{display:flex;align-items:center;gap:8px;font-weight:650}
+#reward-hacking .rh-sample-options input{width:17px;height:17px;accent-color:var(--blue)}
+#reward-hacking .rh-sample-options p{font-size:16px;margin:5px 0;color:var(--muted)}
+#reward-hacking #rh-filter-note{color:var(--ink)}
