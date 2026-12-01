@@ -12,10 +12,20 @@ This demonstration studies a small language model trained on synthetic addition 
 | --- | --- | --- |
 | A — Learning to Reason | Strict final-answer reward; β = λ = 0 (`strict`). | Direct, Scratchpad or Both conditional-accuracy curves from the same run; strategy usage and overall accuracy always use all evaluation responses. |
 | B — KL Regularization | Strict reward; β = **0, 0.25, 0.50, 0.75, 1.00**; λ = 0. | The selected model’s responses, strategy usage and true accuracy, with optional comparisons across all five coefficients. |
-| C — Penalizing Length | Strict correctness minus λ times generated length; λ = **0, 0.05, 0.10, 0.15, 0.20**; β = 0. | A conceptual slider re-scores fixed examples; the training slider selects genuinely trained configurations and their recorded outcomes. |
+| C — Penalizing Length | Strict correctness minus λ times generated length; λ = **0, 0.05, 0.10, 0.15, 0.20**; β = 0. | Conceptual checkbox controls re-score fixed examples; the training radio buttons choose genuinely trained configurations and their recorded outcomes. |
 | D — Reward Hacking | Loose substring reward or strict final-answer reward; β = λ = 0. | Selected-verifier acceptance, true final-answer accuracy, their gap, and genuine evaluation examples. |
 
-Training selectors initially use β = 0 and λ = 0. The separate conceptual length slider starts at λ = 0.05 and permits 0–0.20 in steps of 0.01. Tab A initially shows both formats; Tab D initially selects the loose verifier. Legacy β = 0.20 and λ = 0.02 runs remain archived but are not available on the current training sliders.
+Training selectors initially use β = 0 and λ = 0. The conceptual checkboxes initially select all five coefficients. Tab A initially shows both formats; Tab D initially selects the loose verifier. Legacy β = 0.20 and λ = 0.02 runs remain archived but are not available on the current training radio selections.
+
+### Discrete coefficient controls and conceptual comparisons
+
+Conceptual comparisons use independent checkboxes, with all five coefficients selected initially. KL options are 0, 0.25, 0.50, 0.75 and 1.00. Length options are 0, 0.05, 0.10, 0.15 and 0.20. Select All reflects full, partial or empty selection. Deselecting it clears every coefficient. An empty selection preserves the question, responses and navigation and displays “Select one or more coefficients to compare.” Selecting an individual coefficient selects only that option, and the last option can be deselected. The baseline remains optional and is never automatically selected. Selections persist between examples and are independent for the two tabs. KL cards appear in ascending coefficient order, with five columns where desktop space permits and responsive wrapping at narrower widths. Length examples use equal-width direct and scratchpad columns: each original response header appears above its compact, vertically stacked coefficient calculations. Matching λ cards align across columns. On narrow screens, each response is followed by its own calculations. Positive/negative/zero length-adjusted rewards use green/red/neutral text, independently of final-answer correctness and response borders. The conceptual checkboxes are understated native controls without individual button backgrounds. Recorded training retains single-selection native radio buttons, initially at coefficient 0; its graph Compare All controls remain separate. Demo 1 retains its live-optimization sliders.
+
+KL examples display each distinct recorded completion once, preserving all source associations. The KL mechanism and general objective are introduced once before the conceptual coefficient controls. A brief sampled-estimate clarification stays beside the numerical comparison cards. Each selected coefficient’s card shows its recorded **checkpoint-wide mean KL divergence** and KL penalty to four decimal places; multiplication uses the original unrounded values internally. These are sampled evaluation estimates, not per-response KL or a numerical training-batch loss. The precise k3 estimator, its derivation, per-completion token averaging, subsequent evaluation-completion averaging, and nats/token units remain in Math Details. Numerical policy-gradient contributions and total losses were not preserved for these examples and are not displayed. Selecting β compares separate trained policies, rather than holding a per-response KL value fixed.
+
+All comparison-card content is left-aligned at every width. “Compute KL penalty” and “Compute final reward” labels sit directly above their rendered substitutions. Muted labels, closely stacked values and subtle result dividers distinguish inputs, calculations and final results without changing the comparison grids.
+
+The length-penalty introduction explains the per-token cost and correctness tradeoff before the controls, with a labeled reward equation, coefficient/token definitions and a fixed-response comparison explanation. Length examples display the genuine direct and scratchpad responses once each, with correctness reward and original generated token count. Compact cards beneath each response associate every selected λ with its token cost, worked reward substitution and signed final reward, including negative rewards. Fixed correctness and token-count labels appear only in the original response headers. This penalty modifies rewards before advantage computation. No generated response or recorded measurement is changed by conceptual re-scoring.
 
 ### Recorded checkpoint playback
 
@@ -168,7 +178,7 @@ For Reward Hacking, the actual selected-verifier comparison is:
 
 The strict-run raw loose acceptance is 97.4%; it is not the selected strict-verifier reward curve. All rates use the same 1,000 rows at that checkpoint. The completed notebook’s separate strict evaluation of 89.8% is not substituted for the matched-completion loose-run accuracy of 85.9%.
 
-Preserved legacy configurations, not current slider options:
+Preserved legacy configurations, not current coefficient options:
 
 | Run | β | λ | True accuracy | Scratchpad usage | Mean tokens | KL (nats/token) | Mean training reward |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -214,6 +224,11 @@ For local serving and optional Playwright setup, follow [the collection instruct
 python tests/math-popup-format-checks.py
 python tests/evaluation-selection-checks.py
 python tests/false-positive-default-checks.py
+python tests/concept-radio-checks.py
+python tests/adaptive-samples-checks.py
+python tests/advantage-intro-checks.py
+python tests/mean-collision-checks.py
+python tests/mean-responsive-checks.py
 python tests/demo2-continuous-checks.py
 python tests/training-selection-checks.py
 python tests/shared-interval-checks.py

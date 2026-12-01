@@ -44,7 +44,7 @@ with sync_playwright() as p:
   snapshot=page.evaluate('JSON.stringify(deepseek.training.snapshot())');page.locator('#reset-round').click();page.locator('#next').click();finish()
   check('Replay preserves counts and optimizer state',total()==100+next_g and consistent() and snapshot==page.evaluate('JSON.stringify(deepseek.training.snapshot())'))
  page.locator('#reset').click();configure(32);page.locator('#train').click();page.wait_for_function('deepseek.activity==="idle"')
- check('Each historical mark represents one actual sample',total()==800 and consistent() and page.locator('#policy-bars .sample-indicator').count()==800 and page.locator('#policy-bars .sample-indicator').evaluate_all('(es)=>es.every(e=>Number(e.dataset.samples)===1)'))
+ check('Compact history preserves every actual sample',total()==800 and consistent() and page.locator('#policy-bars .sample-history').count()>0 and page.locator('#policy-bars .sample-indicator').evaluate_all('(es)=>es.every(e=>Number(e.dataset.samples)===1)'))
  page.locator('#reset').click();check('Full reset clears cumulative samples',total()==0 and page.locator('#policy-bars .sample-indicator').count()==0)
  for experiment in ['A','B','C']:
   page.locator('[data-experiment='+experiment+']').click();page.wait_for_function('!reasoningDemo.state.busy');page.locator('#lab-after').click();page.wait_for_function('!strategyLabs.state.busy')

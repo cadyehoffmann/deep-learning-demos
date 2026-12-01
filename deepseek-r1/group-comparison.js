@@ -5,31 +5,48 @@ const phase=(p,a,b)=>{const t=Math.max(0,Math.min(1,(p-a)/(b-a)));return t*t*(3-
 const color=a=>a>1e-12?'var(--green)':a< -1e-12?'var(--red)':'var(--muted)';
 function el(tag,attrs={},text){const e=document.createElementNS(NS,tag);for(const [k,v]of Object.entries(attrs)){e.setAttribute(k,v);if(k==='fill')e.style.fill=v;}if(text!==undefined)e.textContent=text;return e;}
 function plot(svg,width,height,label){svg.replaceChildren();svg.setAttribute('viewBox',`0 0 ${width} ${height}`);svg.setAttribute('height',height);svg.setAttribute('aria-label',label);}
+// Clip only actual text collisions, in SVG coordinates, without restarting dash phase.
+function meanMarker(svg){
+ const x=Number(svg.dataset.meanX),start=26,end=Number(svg.dataset.meanEnd),padding=2;
+ if(!Number.isFinite(x)||!Number.isFinite(end))return;
+ const gaps=[...svg.querySelectorAll('text')].map(t=>t.getBBox()).filter(b=>b.width>0&&x>=b.x-1&&x<=b.x+b.width+1&&b.y-padding<end&&b.y+b.height+padding>start).map(b=>[Math.max(start,b.y-padding),Math.min(end,b.y+b.height+padding)]).sort((a,b)=>a[0]-b[0]);
+ const merged=[];for(const gap of gaps){const last=merged.at(-1);if(last&&gap[0]<=last[1])last[1]=Math.max(last[1],gap[1]);else merged.push([...gap]);}
+ const key=JSON.stringify([x,end,merged]);if(svg.dataset.meanLayout===key)return;svg.dataset.meanLayout=key;
+ svg.querySelectorAll('.mean-marker').forEach(e=>e.remove());let from=start;const segments=[];for(const [a,b]of merged){if(a>from)segments.push([from,a]);from=Math.max(from,b);}if(from<end)segments.push([from,end]);
+ const fragment=document.createDocumentFragment();for(const [y1,y2]of segments)fragment.append(el('line',{x1:x,x2:x,y1,y2,class:'mean-marker','stroke-dasharray':'5 4','stroke-dashoffset':(y1-start)%9}));svg.prepend(fragment);
+}
 function distribution(svg,rewards,stats){
- const zeros=rewards.filter(r=>r===0).length,ones=rewards.length-zeros,stack=Math.max(zeros,ones),gap=stack>16?6:9,base=35+Math.max(1,stack)*gap,width=Math.max(240,svg.clientWidth||460),left=28,right=width-28,x=r=>left+(right-left)*r;
+ const zeros=rewards.filter(r=>r===0).length,ones=rewards.length-zeros,stack=Math.max(zeros,ones),gap=stack>16?6:9,base=35+Math.max(1,stack)*gap,width=Math.max(240,svg.clientWidth||460),left=28,right=width-28,x=r=>left+(right-left)*r,arrowY=base+43;
  plot(svg,width,base+125,'Actual reward distribution, one dot per response');
- svg.append(el('line',{x1:x(stats.mean),x2:x(stats.mean),y1:26,y2:base+55,class:'mean-marker','stroke-dasharray':'5 4'}),el('text',{x:Math.max(70,Math.min(width-65,x(stats.mean))),y:17,'text-anchor':'middle',class:'mean-label'},'Mean '+fmt(stats.mean)));
+ svg.dataset.meanX=x(stats.mean);svg.dataset.meanEnd=arrowY;delete svg.dataset.meanLayout;
+ svg.append(el('text',{x:Math.max(70,Math.min(width-65,x(stats.mean))),y:17,'text-anchor':'middle',class:'mean-label'},'Mean '+fmt(stats.mean)));
  const counts=[0,0];rewards.forEach((reward,i)=>{const dot=el('circle',{cx:x(reward),cy:base-9-counts[reward]++*gap,r:stack>16?2.6:3.6,fill:reward?'var(--green)':'var(--red)','data-sample':i+1,'data-reward':reward,tabindex:0});dot.append(el('title',{},`Response ${i+1}: reward ${reward}`));svg.append(dot);});
  svg.append(el('line',{x1:left,x2:right,y1:base,y2:base,class:'plot-axis'}));
  for(const r of [0,.25,.5,.75,1])svg.append(el('line',{x1:x(r),x2:x(r),y1:base,y2:base+5,class:'plot-axis'}),el('text',{x:x(r),y:base+23,'text-anchor':'middle'},String(r)));
  function arrow(to,y,positive){const from=x(stats.mean),end=x(to),c=positive?'var(--green)':'var(--red)',direction=end>=from?1:-1;svg.append(el('line',{x1:from,x2:end,y1:y,y2:y,stroke:c,'stroke-width':2,class:'deviation-arrow','data-distance':Math.abs(to-stats.mean)}));if(Math.abs(end-from)>3){const head=Math.min(6,Math.abs(end-from)*.6),wing=Math.min(4,head*.75);svg.append(el('path',{d:`M${end-direction*head} ${y-wing}L${end} ${y}L${end-direction*head} ${y+wing}`,fill:'none',stroke:c,'stroke-width':2}));}}
- const arrowY=base+43,below=zeros?el('text',{x:left,y:base+65,fill:'var(--red)',class:'deviation-label'},'Below mean: '+fmt(stats.mean)):null,above=ones?el('text',{x:right,y:base+65,'text-anchor':'end',fill:'var(--green)',class:'deviation-label'},'Above mean: '+fmt(1-stats.mean)):null;
+ const below=zeros?el('text',{x:left,y:base+65,fill:'var(--red)',class:'deviation-label'},'Below mean: '+fmt(stats.mean)):null,above=ones?el('text',{x:right,y:base+65,'text-anchor':'end',fill:'var(--green)',class:'deviation-label'},'Above mean: '+fmt(1-stats.mean)):null;
  // Identical rewards have zero deviation: retain the value without a false arrow.
  if(stats.std>=1e-12){if(zeros)arrow(0,arrowY,false);if(ones)arrow(1,arrowY,true);}
  if(below)svg.append(below);if(above)svg.append(above);
  // Anchor labels beneath their own side, staggering only when measured text collides.
  if(below&&above&&left+below.getComputedTextLength()+12>right-above.getComputedTextLength())above.setAttribute('y',base+94);
+ meanMarker(svg);
 }
 function learningSignal(svg,stats){
- const max=Math.max(1,...stats.advantages.map(Math.abs)),width=Math.max(260,svg.clientWidth||460),left=width<380?40:108,right=width-80,zero=(left+right)/2,unit=(right-left)/2/max;
+ const max=Math.max(1,...stats.advantages.map(Math.abs)),width=Math.max(260,svg.clientWidth||460),oldLeft=width<380?40:108,oldRight=width-80;
  let height=84+stats.advantages.length*25;
  plot(svg,width,height,'Relative advantage of every sampled response');svg.dataset.axisMin=-max;svg.dataset.axisMax=max;
+ const labels=stats.advantages.map((_,i)=>el('text',{x:5,y:0,class:'advantage-response-label'},(width<380?'#':'Response ')+(i+1)));svg.append(...labels);
+ const canvas=document.createElement('canvas').getContext('2d');canvas.font=getComputedStyle(labels[0]).font;
+ const labelRight=5+Math.max(...labels.map(label=>label.getComputedTextLength()||canvas.measureText(label.textContent).width));
+ const inset=Math.max(18,labelRight+18-oldLeft),left=oldLeft+inset,right=oldRight-inset,zero=(left+right)/2,unit=(right-left)/2/max;
+ svg.dataset.plotLeft=left;svg.dataset.plotRight=right;svg.dataset.zero=zero;
  const discourage=el('text',{x:(left+zero)/2,y:18,'text-anchor':'middle',fill:'var(--red)'},'Discourage ←'),encourage=el('text',{x:(zero+right)/2,y:18,'text-anchor':'middle',fill:'var(--green)'},'Encourage →');svg.append(discourage,encourage);
  // Keep the original typography readable when the two centered headings need two rows.
  const extra=(discourage.getComputedTextLength()+encourage.getComputedTextLength())/2+8>(right-left)/2?18:0;
  if(extra){encourage.setAttribute('y',42);height+=extra;svg.setAttribute('viewBox',`0 0 ${width} ${height}`);svg.setAttribute('height',height);}
  svg.append(el('line',{x1:zero,x2:zero,y1:57+extra,y2:height-12,class:'mean-marker','stroke-dasharray':'4 4'}),el('text',{x:zero,y:48+extra,'text-anchor':'middle',class:'advantage-axis-label'},'0'));
- stats.advantages.forEach((a,i)=>{const y=74+extra+i*25,rect=el('rect',{x:a<0?zero+a*unit:zero,y:y-9,width:Math.abs(a)*unit,height:16,rx:3,fill:color(a),'data-zero':zero,'data-sample':i+1,'data-advantage':a});rect.append(el('title',{},`Response ${i+1}: advantage ${signed(a)}`));svg.append(el('text',{x:5,y:y+4},(width<380?'#':'Response ')+(i+1)),rect,el('text',{x:width-4,y:y+4,'text-anchor':'end',fill:color(a)},signed(a)));});
+ stats.advantages.forEach((a,i)=>{const y=74+extra+i*25,rect=el('rect',{x:a<0?zero+a*unit:zero,y:y-9,width:Math.abs(a)*unit,height:16,rx:3,fill:color(a),'data-zero':zero,'data-sample':i+1,'data-advantage':a});rect.append(el('title',{},`Response ${i+1}: advantage ${signed(a)}`));labels[i].setAttribute('y',y+4);svg.append(rect,el('text',{x:width-4,y:y+4,'text-anchor':'end',fill:color(a)},signed(a)));});
 }
 
 export function createGroupComparison({onGeometry,onExplore,onLayoutChange=()=>{},interpret}){
@@ -64,6 +81,7 @@ export function createGroupComparison({onGeometry,onExplore,onLayoutChange=()=>{
   reveal($('mean-calculation'),active,phase(t,.16,.29));reveal($('spread-calculation'),active&&t>=.31,phase(t,.31,.47));reveal($('reward-distribution'),active&&t>=.31,phase(t,.31,.47));
   reveal($('group-deviations'),active&&t>=.31,phase(t,.31,.47));
   reveal(node.querySelector('.comparison-lower'),active&&t>=.48,phase(t,.48,.72));reveal(footer,active&&(t>=.8||explored),explored?1:phase(t,.8,.97));
+  if(active)meanMarker($('reward-distribution').querySelector('svg'));
   $('reward-distribution').querySelectorAll('circle').forEach((dot,i)=>dot.style.opacity=phase(t,.32+i/Math.max(1,round?.rewards.length)*.04,.43+i/Math.max(1,round?.rewards.length)*.04));
   $('learning-signal').querySelectorAll('rect').forEach((bar,i)=>{bar.setAttribute('transform',`translate(${bar.dataset.zero} 0) scale(${phase(t,.52+i/Math.max(1,round?.rewards.length)*.06,.7+i/Math.max(1,round?.rewards.length)*.06)} 1) translate(${-Number(bar.dataset.zero)} 0)`);});
  }

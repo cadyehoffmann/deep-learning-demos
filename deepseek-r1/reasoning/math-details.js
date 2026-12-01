@@ -22,11 +22,11 @@ function specificContent(tab,parent){
  }else if(tab==='B'){
   const s=section(parent,'KL Regularization: staying near a reference');
   strictReward(s);
-  prose(s,String.raw`The coefficient \(\beta\) weights a separate penalty for moving away from the reference policy. Larger values increase this penalty. At \(\beta=0\), training applies no KL penalty.`);
+  prose(s,String.raw`The coefficient \(\beta\) multiplies KL divergence to form the KL penalty. Larger values place more emphasis on reference-policy regularization. At \(\beta=0\), training applies no KL penalty.`);
   prose(s,'The regularization principle is the same in both demonstrations, but their KL quantities and reference policies differ. Demo 1 can sum exactly over its four response categories.');
   prose(s,String.raw`For this categorical comparison, \(k=1,\ldots,4\) indexes response categories, \(p_k\) is a current probability, and \(p_{\mathrm{ref},k}=1/4\) is its frozen initial reference probability. The symbol \(D_{\mathrm{KL}}\) denotes current-to-reference KL divergence.`);
   equation(s,'categorical-kl-comparison',String.raw`\[D_{\mathrm{KL}}=\sum_{k=1}^{4}p_k\log\frac{p_k}{p_{\mathrm{ref},k}}.\]`);
-  prose(s,String.raw`Demo 2 instead measures the sampled token-level KL described below, relative to the frozen pretrained model. Identical \(\beta\) values need not produce equivalent regularization across the two models.`);
+  prose(s,String.raw`In the main conceptual objective, the general KL penalty is written as \(\beta\) times KL divergence. Demo 2 implements it with the sampled token-level estimator described below, relative to the frozen pretrained model; displayed checkpoint measurements are evaluation estimates, not numerical training-batch losses. Identical \(\beta\) values need not produce equivalent regularization across the two models.`);
   prose(s,'The displayed KL describes a whole checkpoint evaluation in nats per token. It is not a score assigned to the individual displayed response, and the measured curves need not be ordered monotonically by coefficient.');
  }else if(tab==='C'){
   const s=section(parent,'Penalizing Length: paying for generated tokens');
@@ -34,7 +34,7 @@ function specificContent(tab,parent){
   prose(s,String.raw`The length-adjusted training reward is \(r_{\mathrm{final}}\). Its correctness component is \(r_{\mathrm{correctness}}=r_{\mathrm{strict}}(q,y)\). The coefficient \(\lambda\) is the cost per generated token, and \(T\) is the generated length of \(y\), excluding the question and padding but including the terminating period when present.`);
   equation(s,'length-reward',String.raw`\[r_{\mathrm{final}}=r_{\mathrm{correctness}}-\lambda T.\]`);
   prose(s,'Each token is one character in this model. A negative final reward is allowed.');
-  prose(s,String.raw`Across the same evaluation responses, mean final reward equals true final-answer accuracy (a fraction between zero and one) minus \(\lambda\) times mean generated length. The conceptual slider re-scores fixed recorded responses. The training slider selects a genuinely trained configuration. Training advantages use the length-adjusted reward, not just correctness.`);
+  prose(s,String.raw`Across the same evaluation responses, mean final reward equals true final-answer accuracy (a fraction between zero and one) minus \(\lambda\) times mean generated length. The conceptual checkboxes compare length-adjusted rewards for fixed recorded responses. The training radio buttons select a genuinely trained configuration. Training advantages use the length-adjusted reward, not just correctness.`);
  }else{
   const s=section(parent,'Reward Hacking: what the verifier accepts');
   prose(s,String.raw`The response body is the text of \(y\) before its first period, or all of \(y\) if there is no period. The loose reward \(r_{\mathrm{loose}}(q,y)\) checks whether the decimal digits of \(a\) appear anywhere in that body.`);
@@ -65,10 +65,10 @@ function sharedContent(parent){
  equation(s,'sampled-log-ratio',String.raw`\[d_{bit}=\log\frac{\pi_{\mathrm{ref}}(y_{bit}\mid h_{bit})}{\pi_\theta(y_{bit}\mid h_{bit})}.\]`);
  prose(s,String.raw`The token-level sampled KL estimate is \(k_{3,bit}\). The label 3 names the homework’s k3 estimator, not a token index. The function \(\exp\) is the natural exponential, converting the log-ratio to a probability ratio.`);
  equation(s,'sampled-kl-token',String.raw`\[k_{3,bit}=\exp(d_{bit})-d_{bit}-1.\]`);
- prose(s,'At a fixed context, its expectation over next tokens drawn from the current policy equals the conditional current-to-reference KL divergence.');
+ prose(s,'At a fixed context, its expectation over next tokens drawn from the current policy equals the conditional current-to-reference KL divergence. This identity follows because the expected reference-to-current probability ratio is 1 and the expected negative log-ratio is current-to-reference KL.');
  prose(s,String.raw`The response-level estimate \(K_{bi}\) is the mean of its token estimates.`);
  equation(s,'sampled-kl-response',String.raw`\[K_{bi}=\frac1{T_{bi}}\sum_{t=1}^{T_{bi}}k_{3,bit}.\]`);
- prose(s,String.raw`Evaluation averages these response-level estimates equally over its 1,000 recorded responses. The result is in nats per token. It is a sampled quantity, not exact whole-sequence KL, and can be noisy. Evaluation measures it even when the KL coefficient \(\beta=0\).`);
+ prose(s,String.raw`Evaluation first averages over generated tokens within each completion, then averages these response-level estimates equally over its 1,000 recorded completions. Nats are information units based on natural logarithms. Nats/token is a token-normalized information measure; completions are weighted equally, rather than pooling all tokens across completions. The result is in nats per token. It is a sampled quantity, not exact whole-sequence KL, and can be noisy. Evaluation measures it even when the KL coefficient \(\beta=0\).`);
  s=section(parent,'Combine the signals into one training loss');
  prose(s,String.raw`The KL coefficient \(\beta\) weights reference-policy regularization. One response contributes loss \(L_{bi}\). The batch loss \(\mathcal L\) averages all response contributions, encouraging positive-advantage responses while penalizing reference-policy departure.`);
  equation(s,'training-loss',String.raw`\[\begin{aligned}L_{bi}&=-A_{bi}\ell_{bi}+\beta K_{bi},\\\mathcal L&=\frac1{BG}\sum_{b=1}^{B}\sum_{i=1}^{G}L_{bi}.\end{aligned}\]`);

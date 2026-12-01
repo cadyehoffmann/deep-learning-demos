@@ -24,7 +24,7 @@ The categorical policy has exactly **four fixed response categories** and **four
 
 All answer the question `3 + 8 + 6 = ?`. A **sampled response** is one independent draw, with replacement, from this four-category policy. A category can occur several times in the same round. **Group size G is the number of sampled responses per round**, not the number of categories or trainable logits.
 
-All four logits begin at zero, so softmax assigns each category 25%, independently of G. The reference remains that initial uniform distribution. Whale bars show current probabilities, dashed initial markers, and percentage-point changes **from the initial policy**. Sample marks/counts show actual cumulative draws, independently of policy probabilities. Current watched-round samples are highlighted; long histories can scroll horizontally. The primary metrics are completed training rounds, total probability of a correct response, and exact categorical KL divergence from the reference.
+All four logits begin at zero, so softmax assigns each category 25%, independently of G. The reference remains that initial uniform distribution. Whale bars show current probabilities, dashed initial markers, and percentage-point changes **from the initial policy**. Sample marks/counts show actual cumulative draws, independently of policy probabilities. Current watched-round samples are highlighted. Histories adapt to available width: individual markers retain one sample each, markers compress gradually, and large histories use a labeled solid green/red strip with the exact count. Newly sampled responses remain separate bright individual markers beside compact historical strips. Both policy displays share this renderer, recalculate on resize, and never use horizontal history scrolling. Counts come from round snapshots, not strip widths or policy probabilities. The total counts completed-round samples; a pending watched group is labeled separately until its update completes, after which its highlighted samples are included in the total. The primary metrics are completed training rounds, total probability of a correct response, and exact categorical KL divergence from the reference.
 
 ### Controls and defaults
 
@@ -89,13 +89,23 @@ A **102,912-parameter**, two-layer causal transformer generates character tokens
 | C | Penalizing Length | λ = **0, 0.05, 0.10, 0.15, 0.20**, with strict correctness minus token cost. |
 | D | Reward Hacking | Loose substring verifier or strict final-answer verifier; β = λ = 0. |
 
-Initial training selections use β = 0, λ = 0, and the loose verifier. The separate conceptual length slider starts at λ = 0.05 and re-scores fixed examples; it does not select or retrain a model.
+Initial training selections use β = 0, λ = 0, and the loose verifier. The separate conceptual length checkboxes initially compare all five coefficients on fixed examples; they do not select or retrain a model.
 
 Watch Training renders the initial response and smoothly focuses the controls before automatic playback starts. A complete run takes approximately 50 seconds. One shared **5/10/25/50-update** selector defaults to **10** and filters genuine checkpoints, not optimizer updates. Pause freezes the shared visual clock, Step advances discretely, and Reset restores the initial display. Before Training/After Training highlighting follows the displayed checkpoint.
 
 Unfiltered response selection is uniform over the checkpoint’s genuine evaluation rows. New sessions use fresh random choices; revisits within a session retain them. **Show false positives defaults on for loose verification**, is hidden for strict verification, and restricts displayed examples to loose reward 1 / strict reward 0. Reset restores that default. The filter never changes measurements, graphs or training progression.
 
 Aggregate graphs use all 1,000 recorded evaluation responses. Animation interpolates only visual presentation between measured endpoints; numeric metrics and tooltips remain measured values. In tabs B/C, synchronized Compare All controls show the selected run or all five configurations. The selected coefficient accuracy curve and pink true-accuracy curve measure the same correctness rate and intentionally overlap. Length-adjusted reward is a separate quantity.
+
+### Discrete coefficient controls and conceptual comparisons
+
+Conceptual comparisons use independent checkboxes, with all five coefficients selected initially. KL options are 0, 0.25, 0.50, 0.75 and 1.00. Length options are 0, 0.05, 0.10, 0.15 and 0.20. Select All reflects full, partial or empty selection. Deselecting it clears every coefficient. An empty selection preserves the question, responses and navigation and displays “Select one or more coefficients to compare.” Selecting an individual coefficient selects only that option, and the last option can be deselected. The baseline remains optional and is never automatically selected. Selections persist between examples and are independent for the two tabs. KL cards appear in ascending coefficient order, with five columns where desktop space permits and responsive wrapping at narrower widths. Length examples use equal-width direct and scratchpad columns: each original response header appears above its compact, vertically stacked coefficient calculations. Matching λ cards align across columns. On narrow screens, each response is followed by its own calculations. Positive/negative/zero length-adjusted rewards use green/red/neutral text, independently of final-answer correctness and response borders. The conceptual checkboxes are understated native controls without individual button backgrounds. Recorded training retains single-selection native radio buttons, initially at coefficient 0; its graph Compare All controls remain separate. Demo 1 retains its live-optimization sliders.
+
+KL examples display each distinct recorded completion once, preserving all source associations. The KL mechanism and general objective are introduced once before the conceptual coefficient controls. A brief sampled-estimate clarification stays beside the numerical comparison cards. Each selected coefficient’s card shows its recorded **checkpoint-wide mean KL divergence** and KL penalty to four decimal places; multiplication uses the original unrounded values internally. These are sampled evaluation estimates, not per-response KL or a numerical training-batch loss. The precise k3 estimator, its derivation, per-completion token averaging, subsequent evaluation-completion averaging, and nats/token units remain in Math Details. Numerical policy-gradient contributions and total losses were not preserved for these examples and are not displayed. Selecting β compares separate trained policies, rather than holding a per-response KL value fixed.
+
+All comparison-card content is left-aligned at every width. “Compute KL penalty” and “Compute final reward” labels sit directly above their rendered substitutions. Muted labels, closely stacked values and subtle result dividers distinguish inputs, calculations and final results without changing the comparison grids.
+
+The length-penalty introduction explains the per-token cost and correctness tradeoff before the controls, with a labeled reward equation, coefficient/token definitions and a fixed-response comparison explanation. Length examples display the genuine direct and scratchpad responses once each, with correctness reward and original generated token count. Compact cards beneath each response associate every selected λ with its token cost, worked reward substitution and signed final reward, including negative rewards. Fixed correctness and token-count labels appear only in the original response headers. This penalty modifies rewards before advantage computation. No generated response or recorded measurement is changed by conceptual re-scoring.
 
 See [Demo 2 documentation](reasoning/README.md) for architecture, training procedures, equations, final results, provenance, filtering semantics and reproducibility records.
 
@@ -132,6 +142,11 @@ python tests/next-round-checks.py
 python tests/math-popup-format-checks.py
 python tests/evaluation-selection-checks.py
 python tests/false-positive-default-checks.py
+python tests/concept-radio-checks.py
+python tests/adaptive-samples-checks.py
+python tests/advantage-intro-checks.py
+python tests/mean-collision-checks.py
+python tests/mean-responsive-checks.py
 python tests/demo2-continuous-checks.py
 ```
 

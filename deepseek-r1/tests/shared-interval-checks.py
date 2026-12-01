@@ -30,7 +30,7 @@ with sync_playwright() as p:
    check('Shared control placement '+str((tab,value)),page.locator('.evaluation-interval').evaluate('(e)=>e.nextElementSibling.matches(".r-playback,#rh-visualization")'))
    for name in names:
     if tab=='D':page.locator('[data-rh-verifier='+name+']').click()
-    elif tab!='A':page.locator('#lab-parameter').evaluate('(e,v)=>e.value=v',meta['runs'][name]['beta' if tab=='B' else 'lambda_']);page.locator('#lab-parameter').dispatch_event('input')
+    elif tab!='A':page.locator('#lab-parameter input[value="'+str(meta['runs'][name]['beta' if tab=='B' else 'lambda_'])+'"]').check()
     idle();page.locator('#'+prefix+'-before').click();idle();check('Initial checkpoint remains zero '+str((tab,name,value)),step_value(tab)==0)
     for expected in [value,2*value]:
      page.locator('#'+prefix+'-step').click();idle();f=next(f for f in data['runs'][name]['frames'] if f['step']==expected);response=page.evaluate('rewardHacking.state.response' if tab=='D' else 'strategyLabs.state.response');rows=json.loads((A/f['evaluation']).read_text())['rows']

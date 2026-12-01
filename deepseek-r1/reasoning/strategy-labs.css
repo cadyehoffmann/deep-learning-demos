@@ -121,3 +121,85 @@
 #reward-hacking .rh-sample-options input{width:17px;height:17px;accent-color:var(--blue)}
 #reward-hacking .rh-sample-options p{font-size:16px;margin:5px 0;color:var(--muted)}
 #reward-hacking #rh-filter-note{color:var(--ink)}
+/* Discrete recorded configurations use native radios, separate from conceptual re-scoring. */
+#strategy-labs fieldset{min-width:0;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:16px 0}
+#strategy-labs fieldset legend{font-size:17px;font-weight:700;padding:0 6px}
+#strategy-labs .lab-coefficient-options{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+#strategy-labs .lab-coefficient-options label{flex:1 0 80px;flex-direction:row;align-items:center;justify-content:center;gap:9px;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:9px;cursor:pointer;max-width:none}
+#strategy-labs .lab-coefficient-options label:has(input:checked){background:var(--blue);border-color:var(--blue);color:var(--accent-ink)}
+#strategy-labs .lab-coefficient-options label:focus-within{outline:2px solid var(--ink);outline-offset:3px}
+#strategy-labs .lab-coefficient-options input{accent-color:var(--accent-ink);width:18px;height:18px;margin:0;flex-shrink:0}
+#strategy-labs #lab-parameter-description{display:block;margin-top:10px}
+#strategy-labs .lab-concept-calculations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+#strategy-labs .lab-concept-calculation{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+#strategy-labs .lab-concept-calculation h4{font-size:19px;margin:0 0 12px;color:var(--blue)}
+#strategy-labs .lab-concept-calculation p{font-size:16px;line-height:1.5}
+#strategy-labs .lab-concept-result{display:block;font-size:24px;color:var(--blue);margin:14px 0;overflow-wrap:anywhere}
+#strategy-labs .lab-concept-equation{max-width:100%;overflow-x:auto;font-size:17px}
+#strategy-labs[data-lab="B"] #lab-comparison{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+#strategy-labs[data-lab="B"] #lab-comparison[data-cards="1"]{grid-template-columns:1fr}
+@media(max-width:650px){#strategy-labs .lab-concept-calculations{grid-template-columns:1fr}#strategy-labs .lab-concept-result{font-size:22px}}
+/* Conceptual comparison columns redistribute space; recorded training stays single-select. */
+#strategy-labs .lab-concept-calculations{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;align-items:stretch}
+#strategy-labs .lab-concept-calculation{padding:12px;display:flex;flex-direction:column}
+#strategy-labs .lab-concept-calculation h4{font-size:20px;line-height:1.3;min-height:26px;margin:0 0 16px}
+#strategy-labs .concept-metric{display:flex;flex-direction:column;gap:4px;margin:0 0 12px;font-variant-numeric:tabular-nums}
+#strategy-labs .concept-metric>span{font-size:15px;line-height:1.3;color:var(--muted)}
+#strategy-labs .concept-metric>strong{font-size:18px;font-weight:700;color:var(--ink)}
+#strategy-labs .lab-concept-result{margin:8px 0 0}
+#strategy-labs .lab-concept-result>strong{font-size:26px;color:var(--blue)}
+#strategy-labs .lab-concept-equation{font-size:16px;overflow:visible;min-height:42px;display:grid;align-items:center}
+#strategy-labs .concept-unit{font-size:14px;margin:-8px 0 8px;color:var(--muted)}
+#strategy-labs .concept-product{font-size:16px;min-height:28px;margin:0 0 10px;text-align:center}
+#strategy-labs .concept-response-calculation{padding:0 0 14px}
+#strategy-labs .concept-response-calculation+.concept-response-calculation{border-top:1px solid var(--line);padding-top:14px}
+#strategy-labs .concept-response-calculation h5{font-size:16px;line-height:1.3;margin:0 0 14px}
+#strategy-labs #lab-concept-coefficient label:has(input:indeterminate){background:var(--panel-raised);border-color:var(--blue)}
+#strategy-labs #lab-concept-coefficient label:has(input:disabled){cursor:default}
+/* Understated conceptual checkboxes; recorded-training radios retain their styling. */
+#strategy-labs #lab-concept-coefficient{justify-content:flex-start;gap:12px 24px}
+#strategy-labs #lab-concept-coefficient label{flex:0 0 auto;padding:4px 0;border:0;border-radius:0;background:transparent;color:var(--ink);font-weight:600}
+#strategy-labs #lab-concept-coefficient label:has(input:checked),#strategy-labs #lab-concept-coefficient label:has(input:indeterminate){background:transparent;border:0;color:var(--ink)}
+#strategy-labs #lab-concept-coefficient input{accent-color:var(--blue)}
+#strategy-labs #lab-kl-objective{font-size:17px;line-height:1.5;margin:20px 0}
+#strategy-labs[data-lab="C"] #lab-comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#strategy-labs[data-lab="C"] #lab-comparison> *{grid-column:var(--response-column);grid-row:var(--comparison-row)}
+#strategy-labs[data-lab="C"] .lab-concept-calculation{padding:12px 16px}
+#strategy-labs[data-lab="C"] .lab-concept-calculation h4{margin:0 0 8px}
+#strategy-labs[data-lab="C"] .length-penalty,#strategy-labs[data-lab="C"] .lab-concept-result{flex-direction:row;align-items:baseline;justify-content:space-between;margin:0;gap:12px}
+#strategy-labs[data-lab="C"] .lab-concept-equation{min-height:38px;margin:2px 0;font-size:17px}
+#strategy-labs .lab-concept-result.positive>strong{color:var(--green)}
+#strategy-labs .lab-concept-result.negative>strong{color:var(--red)}
+#strategy-labs .lab-concept-result.neutral>strong{color:var(--ink)}
+@media(max-width:650px){#strategy-labs[data-lab="C"] #lab-comparison{grid-template-columns:minmax(0,1fr)}#strategy-labs[data-lab="C"] #lab-comparison> *{grid-column:1;grid-row:auto}}
+
+#strategy-labs[data-lab="C"] .lab-concept-equation mjx-container[display="true"]{margin:0}
+/* Explain the mechanism before the conceptual controls, keeping the examples together. */
+#strategy-labs .lab-concept>.lab-formula{font-size:17px;line-height:1.5;margin:16px 0}
+#strategy-labs #lab-length-definitions{margin:12px 0}
+#strategy-labs #lab-length-interaction{margin:0}
+#strategy-labs #lab-kl-estimate{margin:12px 0 8px;font-size:15px}
+
+#strategy-labs #lab-baseline-note{margin:10px 0 0}
+#strategy-labs .concept-baseline-label{font-size:13px;font-weight:600;margin-left:8px;white-space:nowrap;vertical-align:middle}
+#strategy-labs #lab-concept-empty{margin:12px 0}
+/* Keep every KL quantity anchored to the same left edge. */
+#strategy-labs[data-lab="B"] .lab-concept-calculation{text-align:left}
+#strategy-labs[data-lab="B"] .lab-concept-equation{min-height:32px}
+#strategy-labs[data-lab="B"] .lab-concept-equation mjx-container[display="true"]{margin:0;text-align:left}
+/* Group each label with its quantity and separate the final result subtly. */
+#strategy-labs .lab-concept-calculation .concept-metric{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;margin:0}
+#strategy-labs .lab-concept-calculation .concept-metric>span,#strategy-labs .concept-calculation-label{display:block;font-size:14px;line-height:17px;color:var(--muted)}
+#strategy-labs .lab-concept-calculation .concept-metric>strong{font-size:18px;line-height:22px}
+#strategy-labs .lab-concept-calculation .lab-concept-result{border-top:1px solid var(--line);padding-top:6px}
+#strategy-labs .lab-concept-calculation .lab-concept-result>strong{font-size:26px;line-height:30px}
+#strategy-labs .concept-computation{display:grid;gap:2px;text-align:center}
+#strategy-labs[data-lab="B"] .lab-concept-calculation{gap:8px}
+#strategy-labs[data-lab="B"] .lab-concept-calculation h4{margin-bottom:0}
+#strategy-labs[data-lab="B"] .lab-concept-equation{min-height:26px}
+#strategy-labs[data-lab="C"] .lab-concept-calculation{padding:8px 14px;gap:4px}
+#strategy-labs[data-lab="C"] .lab-concept-calculation h4{margin-bottom:0}
+#strategy-labs[data-lab="C"] .concept-computation{text-align:left;gap:1px}
+#strategy-labs[data-lab="C"] .lab-concept-equation{min-height:22px;margin:0}
+#strategy-labs[data-lab="C"] .lab-concept-equation mjx-container[display="true"]{text-align:left}
+#strategy-labs[data-lab="B"] .concept-computation{text-align:left}

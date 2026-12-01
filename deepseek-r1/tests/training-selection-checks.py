@@ -32,7 +32,7 @@ try:
     for _ in range(4):page.locator('#'+prefix+'-step').click();idle()
     check('Manual final step highlights After '+label,selected()==[False,True] and page.evaluate(controller+'.frame.step')==200)
     if tab in 'BC':
-     page.locator('#lab-parameter').evaluate('(e)=>e.value=e.max');page.locator('#lab-parameter').dispatch_event('input');idle();check('Parameter change restores Before '+label,selected()==[True,False])
+     page.locator('#lab-parameter input').last.check();idle();check('Parameter change restores Before '+label,selected()==[True,False])
     if tab=='D':
      page.locator('[data-rh-verifier=strict]').click();idle();check('Strict verifier initial state highlights Before '+label,selected()==[True,False])
      for verifier,widths in [('loose',[3.5,2.8]),('strict',[7,4]),('loose',[3.5,2.8])]:

@@ -45,11 +45,11 @@ try:
   for width in [1440,390]:
    page.set_viewport_size({'width':width,'height':1000})
    for tab,param in [('B',1),('C',.2)]:
-    page.locator('[data-experiment='+tab+']').click();page.wait_for_function('!reasoningDemo.state.busy');page.locator('#lab-parameter').evaluate('(e,v)=>e.value=v',param);page.locator('#lab-parameter').dispatch_event('input');page.locator('#lab-after').click();page.wait_for_function('!strategyLabs.state.busy');run=page.evaluate('strategyLabs.state.run');check('Parameter selection updates emphasized legend '+str((tab,width)),page.locator('#lab-accuracy-legend [data-selected=true]').get_attribute('data-series')==run and page.locator('#lab-secondary-legend [data-selected=true]').get_attribute('data-series')==run);check('No horizontal overflow '+str((tab,width)),page.evaluate('document.documentElement.scrollWidth<=innerWidth'));page.locator('#lab-accuracy-chart').scroll_into_view_if_needed();page.screenshot(path=f'/private/tmp/continuous-layout-{tab}-{width}.png')
+    page.locator('[data-experiment='+tab+']').click();page.wait_for_function('!reasoningDemo.state.busy');page.locator('#lab-parameter input[value="'+str(param)+'"]').check();page.locator('#lab-after').click();page.wait_for_function('!strategyLabs.state.busy');run=page.evaluate('strategyLabs.state.run');check('Parameter selection updates emphasized legend '+str((tab,width)),page.locator('#lab-accuracy-legend [data-selected=true]').get_attribute('data-series')==run and page.locator('#lab-secondary-legend [data-selected=true]').get_attribute('data-series')==run);check('No horizontal overflow '+str((tab,width)),page.evaluate('document.documentElement.scrollWidth<=innerWidth'));page.locator('#lab-accuracy-chart').scroll_into_view_if_needed();page.screenshot(path=f'/private/tmp/continuous-layout-{tab}-{width}.png')
   for tab,symbol,values in [('B','β',[0,.25,.5,.75,1]),('C','λ',[0,.05,.1,.15,.2])]:
    page.locator('[data-experiment='+tab+']').click();page.wait_for_function('!reasoningDemo.state.busy')
    for param in values:
-    page.locator('#lab-parameter').evaluate('(e,v)=>e.value=v',param);page.locator('#lab-parameter').dispatch_event('input');page.locator('#lab-after').click();page.wait_for_function('!strategyLabs.state.busy')
+    page.locator('#lab-parameter input[value="'+str(param)+'"]').check();page.locator('#lab-after').click();page.wait_for_function('!strategyLabs.state.busy')
     for compare in [False,True]:
      page.locator('#lab-accuracy-compare-all').set_checked(compare)
      expected=f'True accuracy ({symbol} = {param:.2f})'
