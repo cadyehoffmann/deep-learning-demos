@@ -557,3 +557,8 @@ header>h1{font-size:clamp(31.25px,2.8vw,33.75px);line-height:1.22}
 @media(max-width:900px){#update-policy-bars .candidate{grid-template-rows:auto minmax(84px,auto) calc(44px + 20px * (var(--sample-rows,1) - 1))}}
 
 @media(min-width:761px) and (max-width:900px){#update-policy-bars .sample-strip{height:calc(44px + 20px * (var(--sample-rows,1) - 1));grid-template-rows:calc(24px + 20px * (var(--sample-rows,1) - 1)) 20px}}
+
+/* Integrate the existing local whale with the page title. */
+header>h1{display:flex;align-items:center;gap:clamp(12px,1.8vw,22px)}
+header>h1 .header-whale{display:block;flex:none;width:clamp(40px,6vw,76px);height:auto}
+header>h1>span{min-width:0}
